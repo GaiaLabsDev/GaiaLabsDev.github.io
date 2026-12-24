@@ -44,6 +44,10 @@ Once, on GitHub:
 
 GitHub turns the schedule off after 60 days without activity in this repository; the Actions tab turns it on again. When the address of the site changes, change `url` in `content/site.json`.
 
+## Support
+
+GaiaLabs is free. If you would like to help it along: [GitHub Sponsors](https://github.com/sponsors/GaiaLabsDev), [Patreon](https://www.patreon.com/GaiaLabs) or [Ko-fi](https://ko-fi.com/gaialabs).
+
 ## License
 
 The code and pages of this site are under the [MIT License](LICENSE). The documentation it shows comes from other repositories and keeps their licenses.
