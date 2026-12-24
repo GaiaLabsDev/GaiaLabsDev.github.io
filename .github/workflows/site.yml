@@ -1,0 +1,65 @@
+# Builds the site and publishes what is on main.
+# The hourly run rebuilds it after gaia-games or gaia-kit changed on main; it needs no secret in those repositories.
+# To rebuild at once, start this workflow by hand, or send a repository_dispatch event of the type "sources-changed".
+name: Site
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sources-changed]
+  schedule:
+    - cron: '23 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      publish: ${{ steps.upload.outcome == 'success' }}
+    steps:
+      # Scheduled runs start from the default branch (dev), but only main is published
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: changed
+        if: github.event_name == 'schedule'
+        run: node scripts/changed.mjs
+      - if: github.event_name != 'schedule' || steps.changed.outputs.build == 'true'
+        run: npm install --no-package-lock --no-audit --no-fund --ignore-scripts
+      - if: github.event_name != 'schedule' || steps.changed.outputs.build == 'true'
+        run: npm run build && npm run check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - id: upload
+        if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || steps.changed.outputs.build == 'true')
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

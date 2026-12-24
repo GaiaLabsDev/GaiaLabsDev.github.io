@@ -1,0 +1,26 @@
+{
+  "url": "https://gaialabsdev.github.io",
+  "name": "GaiaLabs",
+  "description": "Open-source tools and maps that turn your own SNES ROM into readable assembly, text and graphics, and build a ROM from them again.",
+  "repo": "https://github.com/GaiaLabsDev/GaiaLabsDev.github.io",
+  "links": {
+    "discord": "https://discord.com/invite/TbeN7YA2F7",
+    "github": "https://github.com/GaiaLabsDev",
+    "email": "admin@gaia.studio"
+  },
+  "social": [
+    ["Discord", "https://discord.com/invite/TbeN7YA2F7"],
+    ["GitHub", "https://github.com/GaiaLabsDev"],
+    ["YouTube", "https://www.youtube.com/@GaiaLabs-Azarem"],
+    ["Bluesky", "https://bsky.app/profile/gaia-labs.bsky.social"],
+    ["X", "https://x.com/gaialabs_azarem"],
+    ["Reddit", "https://www.reddit.com/user/GaiaLabs/"]
+  ],
+  "funding": [
+    ["GitHub Sponsors", "https://github.com/sponsors/Azarem"],
+    ["Patreon", "https://www.patreon.com/GaiaLabs"],
+    ["Ko-fi", "https://ko-fi.com/gaialabs"]
+  ],
+  "whitepapers": ["illusion-of-gaia-audio-format.md"],
+  "skip": ["rom-mapping-guide.md"]
+}
