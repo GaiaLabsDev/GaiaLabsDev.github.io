@@ -45,8 +45,8 @@
     "summary": "A site where a community translates a game together: suggest wording for each line, vote, discuss, and publish a language to the retranslation project."
   },
   {
-    "id": "gaiamesen", "kind": "tool", "title": "GaiaMesen", "status": "Pre-release", "repo": "Azarem/GaiaMesen", "license": "GPL-3.0",
-    "link": { "text": "Downloads on GitHub", "href": "https://github.com/Azarem/GaiaMesen/releases" }, "release": true,
+    "id": "gaiamesen", "kind": "tool", "title": "GaiaMesen", "status": "Pre-release", "repo": "GaiaLabsDev/GaiaMesen", "license": "GPL-3.0",
+    "link": { "text": "Downloads on GitHub", "href": "https://github.com/GaiaLabsDev/GaiaMesen/releases" }, "release": true,
     "summary": "A fork of the emulator Mesen Community Edition. It adds a server through which AI tools can run, inspect and debug a game, and tools for tool-assisted runs."
   },
   {
