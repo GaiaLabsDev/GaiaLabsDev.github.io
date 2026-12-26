@@ -23,6 +23,20 @@ for (const [url, html] of pages) {
         else if (hash && pages.has(to) && !ids.get(to).has(decodeURIComponent(hash))) anchors.add(`${url} -> ${href}`);
     }
 }
+// Rules of the theme, so that the sites stay light: see theme/README.md
+const css = f => readFileSync(join(import.meta.dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, ''), theme = readFileSync(join(dist, 'theme/theme.css'), 'utf-8'), parts = css('theme/parts.css');
+for (const [f, most] of [['theme/base.css', 5], ['theme/parts.css', 14], ['static/hub.css', 9]]) {
+    const text = css(f), size = text.length / 1024;
+    if (size > most) errors.push(`${f}: ${size.toFixed(1)} KB, the limit is ${most} KB`);
+    for (const [colour] of text.matchAll(/#(?!0000?\b)[\da-f]{3,8}\b(?=[^{}]*\})|rgba?\(/gi)) errors.push(`${f}: the colour ${colour} belongs into theme/tokens.mjs`);
+}
+const known = new Set([...theme.matchAll(/\.(gl-[\w-]+)/g)].map(m => m[1])), used = new Set([...readFileSync(join(dist, 'theme/theme.js'), 'utf-8').matchAll(/gl-[\w-]+/g)].map(m => m[0]));
+for (const [url, html] of pages) {
+    if (url.startsWith('/style-guide')) continue;   // the first two guides have styles of their own
+    for (const [, list] of html.matchAll(/<[a-z][^<>]*?\sclass="([^"]*)"/g)) for (const name of list.split(' ')) if (name.startsWith('gl-')) { used.add(name); if (!known.has(name)) errors.push(`${url}: the theme has no class ${name}`); }
+    for (const [, style] of html.matchAll(/<[a-z][^<>]*?\sstyle="([^"]*)"/g)) if (!/^text-align:(left|right|center)$|^(--[\w-]+:[^;]+;?)*$/.test(style)) errors.push(`${url}: style="${style}" may only set a --variable, or text-align in a table`);
+}
+for (const name of new Set([...parts.matchAll(/\.(gl-[\w-]+)/g)].map(m => m[1]))) if (!used.has(name)) errors.push(`theme/parts.css: no page uses ${name}`);
 // Other repositories of the organization are served at these addresses
 for (const name of ['ide', 'mapper', 'spriter', 'gaia-games', 'gaia-kit', 'gaia-gallery']) if (readdirSync(dist).includes(name)) errors.push(`/${name}/ belongs to another repository`);
 for (const f of walk(dist)) if (/\.(sfc|smc|bps|ips|srm|asm|bin|pal|bgm|sfx|wav|mid|sf2|spc)$/i.test(f)) errors.push(`${f}: this kind of file must not be here`);

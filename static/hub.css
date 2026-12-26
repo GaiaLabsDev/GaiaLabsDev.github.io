@@ -1,0 +1,58 @@
+/* Layout of this site only. Colours, fonts and parts come from /theme/theme.css (folder theme/) */
+html{scroll-padding-top:1.5rem}
+.wrap,footer{padding-inline:max(1.25rem,4vw,(100% - 74rem)/2 + 4vw)}
+.page{padding-top:2.2rem}.lead{font-size:1.2em}.fine{color:var(--gl-dim);font-size:.94em}
+p,article li,article blockquote{max-width:46rem}
+.crumb{margin:0 0 1rem}
+section.wrap{padding-top:clamp(2.5rem,6vw,4.5rem)}section.wrap>h2{margin-top:0;font-size:2rem}
+footer{margin-top:5rem;padding-block:1.8rem;background:var(--gl-soft)}footer ul{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;list-style:none;padding:0;margin:0 0 1rem}footer select{margin-left:.5rem}
+
+/* The map of a ROM */
+.map{shape-rendering:crispEdges}.map:not(.gl-cart>*,.gl-card>*){display:block;width:100%;height:9rem}.gl-card>.map{background:var(--gl-navy);--gl-kind-raw:var(--gl-shell-raw)}
+.k-code{fill:var(--gl-kind-code);background:var(--gl-kind-code)}.k-gfx{fill:var(--gl-kind-gfx);background:var(--gl-kind-gfx)}.k-sound{fill:var(--gl-kind-sound);background:var(--gl-kind-sound)}.k-text{fill:var(--gl-kind-text);background:var(--gl-kind-text)}.k-data{fill:var(--gl-kind-data);background:var(--gl-kind-data)}.k-raw{fill:var(--gl-kind-raw);background:var(--gl-kind-raw)}
+i[class^=k-]{display:inline-block;width:.85rem;height:.85rem;margin-right:.5rem}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;list-style:none;padding:0;margin:.8rem 0 0}
+@media(forced-colors:active){.map,i[class^=k-]{forced-color-adjust:none}}
+
+/* Landing page */
+.band{background:var(--gl-warm);padding-bottom:clamp(2.5rem,6vw,4.5rem)}.band.gold{--gl-shade:var(--gl-gold-press);background:var(--gl-gold);color:var(--gl-gold-ink);margin-top:clamp(2.5rem,6vw,4.5rem);padding-block:2.6rem}.band.gold+footer,main:has(>.gold:last-child)+footer{margin-top:0}
+.landing>.wrap:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2rem}
+.stack{position:relative;width:25rem;height:18rem}.stack .gl-cart{position:absolute;width:13.5rem;--art:8rem;box-shadow:6px 6px 0 var(--gl-window-gap)}.stack strong{font:400 1.15rem/1.1 var(--gl-head)}.stack .gl-cart:nth-child(1){left:0;top:1rem;rotate:-7deg}.stack .gl-cart:nth-child(2){right:0;top:0;rotate:6deg}.stack .gl-cart:nth-child(3){left:5.6rem;top:6.6rem;rotate:-1deg}
+.landing{padding-block:clamp(2.2rem,5vw,4rem) 1.4rem}.landing h1{font-size:clamp(2.1rem,5.2vw,3.8rem)}.landing p{font-size:1.15em;color:var(--gl-dim)}.landing .fine{font-size:.94em}
+.landing>.map:not(a){height:clamp(9rem,19vw,14rem);margin-block:2.2rem 1rem}
+/* Starts at more than half height: the map must be there even if the animation never runs */
+@keyframes rise{from{transform:scaleY(.6)}}
+@media(prefers-reduced-motion:no-preference){.landing>.map g{transform-box:view-box;transform-origin:bottom;animation:rise .5s steps(6) both;animation-delay:calc(var(--i)*50ms)}}
+
+/* Games: covers side by side, and one game with its cover */
+.covers{list-style:none;padding:0;margin:1.6rem 8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:2.2rem 2rem}.covers a{height:100%}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.6rem,4vw,3.5rem);align-items:center;padding:2.4rem 8px 2.4rem 0}.entry+.entry{border-top:2px solid var(--gl-line)}
+.entry :is(h1,h2){font-size:clamp(1.9rem,3.6vw,2.9rem);margin:0 0 .8rem}.entry p{margin:.6rem 0}.entry .gl-actions{margin-top:1.3rem}.entry .gl-cart{--art:13rem}
+.cards{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--card,19rem)),1fr));gap:1.6rem}.cards h2{font-size:1.4rem;text-shadow:none}
+/* Pictures of tools: 12 by 12 pixels, drawn in scripts/lib/hub.mjs */
+.icon{padding:1rem;shape-rendering:crispEdges}.icon path{fill:var(--gl-navy)}.icon path+path{fill:var(--gl-on-dark)}
+
+/* Tables and forms */
+.scroll{overflow-x:auto;margin-block:1rem}.n{text-align:right;white-space:nowrap}td.n{font-family:var(--gl-code)}td{min-width:4rem}td code{overflow-wrap:break-word}
+.find{display:flex;flex-wrap:wrap;gap:.7rem;align-items:end}.find label{min-width:0;max-width:100%}.find :is(input,select){display:block;margin-top:.3rem;height:3rem}
+#results{list-style:none;padding:0}#results li{margin-block:1.4rem}#results a{font-size:1.1em}#results p{margin:.2rem 0;overflow-wrap:anywhere}
+
+/* Documents: menu beside the text */
+.docs{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:3rem;padding-top:2.2rem}.docs h1{font-size:clamp(1.8rem,3.6vw,2.6rem)}
+.docnav summary{font-weight:700}.docnav h2{font-size:1.05rem;text-shadow:none;margin:1.4rem 0 .2rem}.docnav ul{list-style:none;padding:0;margin:0}.docnav :is(ul ul,details details ul){padding-left:.8rem}
+.docnav .find{margin-bottom:.5rem}.docnav label{flex:1 1 7rem;min-width:0}.docnav input{width:100%}
+.gl-list a:not([class]){display:block;padding:.25rem .6rem;color:inherit;font-weight:400;font-size:.96rem;background:none;border-left:4px solid transparent;overflow-wrap:anywhere}.gl-list a:hover{background:var(--gl-soft)}.gl-list a[aria-current]{background:var(--gl-soft);border-color:var(--gl-rule);font-weight:700}
+.gl-list details details summary{font-weight:400;padding:.25rem .6rem;font-size:.96rem}
+.toc{padding:.4rem 1rem;margin-block:1rem;background:var(--gl-raised);border:1px solid var(--gl-line)}.toc ul{columns:18rem;margin:.3rem 0 .6rem;padding-left:1.2rem}
+@media(min-width:60.01rem){.docnav{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto;scrollbar-width:thin}.docs>.docnav{align-self:start}}
+@media(max-width:66rem){.stack{display:none}}
+@media(max-width:22rem){.cards .gl-button{--x:.7rem}td,th{padding-inline:.4rem}}
+@media(max-width:60rem){.docs{grid-template-columns:minmax(0,1fr);gap:1.2rem}}
+@media(max-width:48rem){.entry{grid-template-columns:minmax(0,1fr)}.entry .gl-cart{order:-1;--art:9.5rem}.covers{gap:1.8rem}.covers .gl-cart{--art:7rem}td{min-width:6rem}}
+@media(max-width:44rem){html{scroll-padding-top:5.5rem}}
+@media print{.gl-bar nav,.docnav,footer ul,footer label{display:none}.docs{display:block}}
+
+/* Style guide: samples and colours */
+.demo{margin:1rem 0 0;padding:1.3rem;border:1px solid var(--gl-line);background:var(--gl-bg);color:var(--gl-ink)}.demo+pre{margin-top:0;border-top:0}.demo>:first-child{margin-top:0}.demo>p:last-child{margin-bottom:0}.demo>.gl-window:first-child{margin-top:.8rem}.demo :is(.gl-cart,.gl-card){max-width:20rem}
+.swatch{display:inline-block;width:1.5rem;height:1.5rem;margin-right:.5rem;vertical-align:middle;background:var(--c);border:1px solid var(--gl-dim)}

@@ -12,7 +12,7 @@ You need Git and Node.js 22.18 or later.
 npm install --no-package-lock
 npm run build      # fetches the sources into .sources/ and writes dist/
 npm run check      # broken links, headings, reserved addresses
-npm run preview    # http://localhost:4173
+npm run preview    # http://localhost:4173, the style guide is at /design/
 ```
 
 To see changes of the sources before they are merged, name your own folders:
@@ -24,8 +24,38 @@ GAIA_GAMES=../gaia-games GAIA_KIT=../gaia-kit npm run build
 | Folder | What it holds |
 |---|---|
 | `content/` | The pages that are written for this site, the project list, and the links and address of the site (`site.json`) |
-| `static/` | Styles, scripts and icons, copied as they are |
+| `theme/` | The look that all GaiaLabs sites can share, with [its own README](theme/README.md) |
+| `static/` | `hub.css` (layout of this site), scripts and icons, copied as they are |
 | `scripts/` | The build: `build.mjs` makes the pages, `lib/` reads the sources |
+
+## Style guide
+
+`/design/` is the style guide: what the look is, when to use which part, and how another site takes it over. It is made by `scripts/lib/design.mjs`. The shared parts are in `theme/parts.mjs`, those of this site in `scripts/lib/hub.mjs`.
+
+The two guides below were for choosing the look. They keep the old `static/site.css`, and no page uses their parts.
+
+### Style guide 1
+
+`/style-guide/` shows every part of the site with all its looks. It is not in the menu, the search or the sitemap.
+
+| File | What it holds |
+|---|---|
+| `scripts/lib/components.mjs` | The parts as functions that return HTML: `hero`, `button`, `link`, `tag`, `divider`, `gameCards`, `siteHeader`, `logo`, and the list of themes |
+| `static/components.css`, `static/components.js` | Their styles, the colour themes, and the arrow keys of the menus |
+| `scripts/lib/styleguide.mjs`, `static/style-guide.css` | The guide itself |
+
+### Style guide 2
+
+`/style-guide-2/` holds the looks chosen from the first guide, with alternatives. Every pick changes the page at once, stays in the browser, and also reaches the sample pages (landing, game list, document) and the phone frames. "Your set" copies the picks as text.
+
+| File | What it holds |
+|---|---|
+| `scripts/lib/parts2.mjs` | The parts, and `PICKS`: every choice with its name and note, and which one is the default |
+| `scripts/cut-mono.mjs` | Cuts the Wide, Bold, Bold Wide and Code faces of Cut Mono from the Regular TTF, and the word of the logo in each face (`scripts/lib/wordmark.json`). Run it again only to change a face |
+| `static/parts2.css`, `static/parts2.js` | Their styles, themes and logo colours, and the picks |
+| `scripts/lib/styleguide2.mjs`, `static/style-guide-2.css` | The guide and its sample pages |
+
+A pick is an attribute of `<html>`, such as `data-theme="harbor"`. The text fonts load from Google Fonts for the comparison only; put the chosen one into `static/fonts` before a page of the site uses it. Consolas comes with Windows and may not be served, so JetBrains Mono goes into `static/fonts` too, for other computers, with `size-adjust: 91.6%` to give it the cell width of Consolas.
 
 ## Rules
 

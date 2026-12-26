@@ -1,7 +1,7 @@
 [
   {
     "id": "illusion-of-gaia-retranslated", "kind": "retranslation", "title": "Illusion of Gaia: Retranslated", "games": ["iog"],
-    "status": "Released, still in development", "repo": "Azarem/IOGRetranslation", "license": "GPL-3.0-or-later",
+    "status": "Released, still in development", "tone": "ok", "repo": "Azarem/IOGRetranslation", "license": "GPL-3.0-or-later",
     "link": { "text": "Build your ROM at gaiahack.ing", "href": "https://gaiahack.ing/" },
     "summary": "A new English script for Illusion of Gaia, based on the Japanese original, with restored content, fixes and options you choose yourself.",
     "body": [
@@ -19,7 +19,7 @@
   },
   {
     "id": "robotrek-retranslated", "kind": "retranslation", "title": "Robotrek: Retranslated", "games": ["robotrek"],
-    "status": "Early preview", "repo": "Azarem/RobotrekRetranslated", "license": "GPL-3.0-or-later",
+    "status": "Early preview", "tone": "open", "repo": "Azarem/RobotrekRetranslated", "license": "GPL-3.0-or-later",
     "link": { "text": "Build your ROM at robotrek.ing", "href": "https://robotrek.ing/" },
     "summary": "A new English script for Robotrek. The community writes it together on Gaia Translate.",
     "body": [
@@ -30,39 +30,39 @@
     "sha1": "e315830e71cc6da91234813f70835d26802c0ea1"
   },
   {
-    "id": "gaia-kit", "kind": "tool", "title": "gaia-kit", "status": "In use", "repo": "GaiaLabsDev/gaia-kit", "license": "GPL-3.0-or-later",
+    "id": "gaia-kit", "kind": "tool", "title": "gaia-kit", "status": "In use", "tone": "ok", "icon": ["chip", "gfx"], "repo": "GaiaLabsDev/gaia-kit", "license": "GPL-3.0-or-later",
     "link": { "text": "Read the kit docs", "href": "/docs/kit/" },
     "summary": "The engine that extracts and rebuilds ROMs (@gaialabs/core), and the commands that people and AI agents map them with (@gaialabs/analysis)."
   },
   {
-    "id": "gaia-games", "kind": "tool", "title": "gaia-games", "status": "In use, format still a draft", "repo": "GaiaLabsDev/gaia-games", "license": "MIT",
+    "id": "gaia-games", "kind": "tool", "title": "gaia-games", "status": "In use, format still a draft", "tone": "ok", "icon": ["cartridge", "text"], "repo": "GaiaLabsDev/gaia-games", "license": "MIT",
     "link": { "text": "Browse the games", "href": "/games/" },
     "summary": "The maps of all games, as data: what each address of a ROM holds, with names, notes and documentation. The game library of this site is made from it."
   },
   {
-    "id": "gaia-translate", "kind": "tool", "title": "Gaia Translate", "status": "Live, for Robotrek", "repo": "Azarem/gaia-translate", "games": ["robotrek"], "license": "GPL-3.0-or-later",
+    "id": "gaia-translate", "kind": "tool", "title": "Gaia Translate", "status": "Live, for Robotrek", "tone": "ok", "icon": ["speech", "sound"], "repo": "Azarem/gaia-translate", "games": ["robotrek"], "license": "GPL-3.0-or-later",
     "link": { "text": "Open Gaia Translate", "href": "https://translate.gaia.studio/" },
     "summary": "A site where a community translates a game together: suggest wording for each line, vote, discuss, and publish a language to the retranslation project."
   },
   {
-    "id": "gaiamesen", "kind": "tool", "title": "GaiaMesen", "status": "Pre-release", "repo": "GaiaLabsDev/GaiaMesen", "license": "GPL-3.0",
+    "id": "gaiamesen", "kind": "tool", "title": "GaiaMesen", "status": "Pre-release", "tone": "open", "icon": ["lens", "code"], "repo": "GaiaLabsDev/GaiaMesen", "license": "GPL-3.0",
     "link": { "text": "Downloads on GitHub", "href": "https://github.com/GaiaLabsDev/GaiaMesen/releases" }, "release": true,
     "summary": "A fork of the emulator Mesen Community Edition. It adds a server through which AI tools can run, inspect and debug a game, and tools for tool-assisted runs."
   },
   {
-    "id": "gaia-mapper", "kind": "tool", "title": "Map editor", "status": "Being reworked", "games": ["iog"], "license": "GPL-3.0-or-later",
+    "id": "gaia-mapper", "kind": "tool", "title": "Map editor", "status": "Being reworked", "tone": "open", "icon": ["tiles", "text"], "games": ["iog"], "license": "GPL-3.0-or-later",
     "summary": "A browser editor for the tilesets and tilemaps of Illusion of Gaia. Planned: load the graphics from your own ROM, then return here at a new address."
   },
   {
-    "id": "gaia-spriter", "kind": "tool", "title": "Sprite viewer", "status": "Being reworked", "games": ["iog"], "license": "GPL-3.0-or-later",
+    "id": "gaia-spriter", "kind": "tool", "title": "Sprite viewer", "status": "Being reworked", "tone": "open", "icon": ["figure", "gfx"], "games": ["iog"], "license": "GPL-3.0-or-later",
     "summary": "A browser viewer for the sprite sets and animations of Illusion of Gaia. Planned: load the graphics from your own ROM, then return here at a new address."
   },
   {
-    "id": "ide", "kind": "planned", "title": "Web IDE", "status": "Planned",
+    "id": "ide", "kind": "planned", "title": "Web IDE", "status": "Planned", "tone": "", "icon": ["listing", "data"],
     "summary": "Open your ROM in the browser, read the named assembly with its notes, edit text and patches, and build and export the result, without the terminal."
   },
   {
-    "id": "gallery", "kind": "planned", "title": "Mod gallery", "status": "Planned",
+    "id": "gallery", "kind": "planned", "title": "Mod gallery", "status": "Planned", "tone": "", "icon": ["picture", "data"],
     "summary": "A list of finished mods made with the kit. Creators keep their mods in their own accounts and send in an entry."
   }
 ]
