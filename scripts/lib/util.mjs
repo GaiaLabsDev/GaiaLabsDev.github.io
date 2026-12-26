@@ -4,6 +4,10 @@ import { join, relative } from 'node:path';
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const read = path => readFileSync(path, 'utf-8').replace(/\r\n/g, '\n');
 export const json = path => existsSync(path) ? JSON.parse(read(path)) : undefined;
+/** A share in percent. Never 100% or 0% for what is only close to it */
+export const share = (part, of) => { if (!of) return 'none'; const p = 100 * part / of; return part > 0 && p < .05 ? 'under 0.1%' : part < of && p >= 99.95 ? '99.9%' : `${p.toFixed(1)}%`; };
+/** 2026-12-26 as Dec 26, 2026 */
+export const day = date => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 export const num = n => n.toLocaleString('en-US');
 /** Every file below a folder, as paths with forward slashes relative to it */
 export function walk(dir, base = dir) {

@@ -21,7 +21,7 @@ export const cursor = '<i class="cursor" aria-hidden="true"></i>';
 /** @param look 'main' (the colour picked for the main action), or gold, sea, land, ember, ink, paper; add 'quiet', 'chip' or 'small' */
 export const button = (text, look = 'main', { href, attrs = '' } = {}) => href ? `<a class="b ${look}" href="${esc(href)}" ${attrs}><span>${text}</span></a>` : `<button type="button" class="b ${look}" ${attrs}><span>${text}</span></button>`;
 
-export const STATUS = { report: ['ok', 'byte-exact'], readme: ['ok', 'byte-exact'], unfinished: ['open', 'unfinished'], unknown: ['', 'not stated'] };
+export const STATUS = { pass: ['ok', 'byte-exact'], fail: ['open', 'started'], unknown: ['', 'not tested'] };
 export const tag = (text, tone = '') => `<span class="tag2 ${tone}">${text}</span>`;
 export const regionTag = r => tag(`${r.name}: ${STATUS[r.test][1]}`, STATUS[r.test][0]);
 export const regionTags = g => `<span class="tags">${g.regions.map(regionTag).join('')}</span>`;

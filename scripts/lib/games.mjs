@@ -1,4 +1,5 @@
 // Reads the game folders of gaia-games, and draws the map of a ROM.
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { esc, json, read, regionName, walk } from './util.mjs';
@@ -42,6 +43,28 @@ function readRegion(dir) {
     return { size, cells, totals, blocks, files, labels: names };
 }
 
+/** Git's ID of a game folder: a report with another one was measured on an older map */
+function folderOf(dir, id) {
+    try { return execFileSync('git', ['-C', dir, 'rev-parse', `HEAD:games/${id}`], { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
+}
+
+/** What metrics/ of gaia-games has about a region. Without a report, only Mapped is known, counted from the map */
+function readMetrics(root, id, key, map, folder) {
+    const report = json(join(root, 'metrics', id, `${key}.json`)), history = json(join(root, 'metrics', id, `${key}.history.json`))?.entries ?? [];
+    if (!report) return { report: null, history: [], stale: false, stage: map.totals[0] === map.size ? 'setup' : 'started', mapped: [map.size - map.totals[0], map.size] };
+    const m = report.mapped, v = report.verified, { named, described } = report.documented;
+    return {
+        report, history, stale: folder !== null && report.folder !== folder, stage: report.stage, changed: history.at(-1)?.date ?? report.date,
+        mapped: [m.bytes, m.of], accuracy: [v.bytes, m.bytes], named: [named.labels, named.of], described: [described.routines, described.ofRoutines],
+    };
+}
+
+/** config.json of a region, with what it takes over from the region it extends */
+function configOf(dir, regions, key) {
+    const own = json(join(dir, 'regions', key, 'config.json')) ?? {}, r = regions[key];
+    return r.extends && !r.own?.includes('config') ? { ...configOf(dir, regions, r.extends), ...own } : own;
+}
+
 export function readGames(source) {
     return readdirSync(join(source.dir, 'games')).filter(id => existsSync(join(source.dir, 'games', id, 'game.json'))).map(id => {
         const dir = join(source.dir, 'games', id), game = json(join(dir, 'game.json')), readme = read(join(dir, 'README.md')), found = json(join(source.dir, 'releases', `${id}.json`));
@@ -49,10 +72,13 @@ export function readGames(source) {
         const state = /\*\*State:\*\*\s*([\s\S]+?)\n\n/.exec(readme)?.[1];
         // What the README tells between the state and the list of links
         const about = state && readme.slice(readme.indexOf(state) + state.length).split(/^- \[/m)[0].trim();
+        const folder = folderOf(source.dir, id);
         const regions = Object.entries(game.regions).map(([key, r]) => {
-            const result = report?.regions[key]?.result;
-            const test = r.unfinished ? 'unfinished' : result === 'pass' ? 'report' : /byte-exact/.test(state ?? '') ? 'readme' : 'unknown';
-            return { key, name: regionName(key), ...r, test, map: readRegion(join(dir, 'regions', key)) };
+            const map = readRegion(join(dir, 'regions', key)), metrics = readMetrics(source.dir, id, key, map, folder), released = report?.regions[key]?.result;
+            // pass, fail or unknown. The metrics are newer than the last release
+            const test = metrics.report?.test ?? (released === 'pass' ? 'pass' : released ? 'fail' : 'unknown');
+            if (metrics.report && metrics.report.rom.size === map.size) map.states = metrics.report.cells.join('');
+            return { key, name: regionName(key), ...r, test, released, metrics, map, config: configOf(dir, game.regions, key) };
         });
         return { ...game, id, dir, regions, report, state, about, pkg: json(join(dir, 'package.json')), docs: walk(join(dir, 'docs')).filter(f => f.endsWith('.md')) };
     }).sort((a, b) => a.title.localeCompare(b.title));
@@ -60,14 +86,16 @@ export function readGames(source) {
 
 /** One column per bank of 64 KiB, from top to bottom, one row per 512 bytes
  * @param byBank puts each column in a <g> with its number in --i, so that styles can move it */
-export function mapSvg({ size, cells }, label, { byBank } = {}) {
-    const banks = size / BANK, rows = BANK / CELL, columns = Array.from({ length: byBank ? banks : 1 }, () => KINDS.map(() => ''));
-    for (let bank = 0; bank < banks; bank++) for (let y = 0, paths = columns[byBank ? bank : 0]; y < rows;) {
-        const k = cells[bank * rows + y]; let end = y + 1;
-        while (end < rows && cells[bank * rows + end] === k) end++;
-        paths[k] += `M${bank} ${y}h.94v${end - y}h-.94z`;
-        y = end;
+export function mapSvg({ size, cells, states }, label, { byBank } = {}) {
+    // Each kind twice: supported by something, or only typed (faint). The last path is the outline of what is disputed
+    const banks = size / BANK, rows = BANK / CELL, columns = Array.from({ length: byBank ? banks : 1 }, () => Array(KINDS.length * 2 + 1).fill('')), last = KINDS.length * 2;
+    const lookOf = i => cells[i] + (states && cells[i] && states[i] !== 'v' ? KINDS.length : 0);
+    for (let bank = 0; bank < banks; bank++) {
+        const paths = columns[byBank ? bank : 0], runs = (of, add) => { for (let y = 0; y < rows;) { const k = of(bank * rows + y); let end = y + 1; while (end < rows && of(bank * rows + end) === k) end++; add(k, y, end - y); y = end; } };
+        runs(lookOf, (k, y, h) => paths[k] += `M${bank} ${y}h.94v${h}h-.94z`);
+        if (states) runs(i => states[i] === 'd', (is, y, h) => { if (is) paths[last] += `M${bank} ${y}h.94v${h}h-.94z`; });
     }
-    return `<svg class="map" viewBox="0 0 ${banks} ${rows}" preserveAspectRatio="none" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${columns.map((paths, bank) => { const drawn = paths.map((d, i) => d && `<path class="k-${KINDS[i][0]}" d="${d}"/>`).join(''); return byBank ? `<g style="--i:${bank}">${drawn}</g>` : drawn; }).join('')}</svg>`;
+    const look = i => i === last ? 'disputed' : `k-${KINDS[i % KINDS.length][0]}${i >= KINDS.length ? ' typed' : ''}`;
+    return `<svg class="map" viewBox="0 0 ${banks} ${rows}" preserveAspectRatio="none" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${columns.map((paths, bank) => { const drawn = paths.map((d, i) => d && `<path class="${look(i)}" d="${d}"/>`).join(''); return byBank ? `<g style="--i:${bank}">${drawn}</g>` : drawn; }).join('')}</svg>`;
 }
-export const legend = `<ul class="legend">${[...KINDS.slice(1), KINDS[0]].map(([k, t]) => `<li><i class="k-${k}"></i>${t}</li>`).join('')}</ul>`;
+export const legend = `<ul class="legend">${[...KINDS.slice(1), KINDS[0]].map(([k, t]) => `<li><i class="k-${k}"></i>${t}</li>`).join('')}<li><i class="k-code typed"></i>Faint: typed, but nothing supports it yet</li><li><i class="disputed"></i>Outlined: disputed</li></ul>`;

@@ -18,14 +18,10 @@ export const LINKS = { plain: '', gold: 'link-gold', mark: 'link-mark' };
 export const link = (text, href, { variant = 'plain' } = {}) => { const name = pick(LINKS, variant, 'link'); return `<a${name && ` class="${name}"`} href="${esc(href)}">${esc(text)}</a>`; };
 
 // ---- Status of a region ----
-export const STATUS = { report: ['ok', 'byte-exact'], readme: ['ok', 'byte-exact'], unfinished: ['open', 'unfinished'], unknown: ['', 'not stated'] };
-/** How much of the ROM has a type in the map, in percent. Filler counts as not mapped */
-export const mapped = region => Math.floor(100 * (1 - region.map.totals[0] / region.map.size));
+export const STATUS = { pass: ['ok', 'byte-exact'], fail: ['open', 'started'], unknown: ['', 'not tested'] };
 const TAGS = {
     plain: (r, [tone, text]) => `<span class="tag ${tone}">${r.name}: ${text}</span>`,
     cut: (r, [tone, text]) => `<span class="tag cut ${tone}">${r.name}: ${text}</span>`,
-    // Five blocks only for a byte-exact map; before that, one for each full fifth that is mapped, four at most
-    meter: (r, [tone, text]) => { const n = tone === 'ok' ? 5 : Math.min(4, Math.floor(mapped(r) / 20)); return `<span class="meter ${tone}"><span aria-hidden="true">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span>${r.name}: ${tone === 'ok' ? text : `${mapped(r)}% mapped`}</span>`; },
 };
 export const tag = (region, { variant = 'plain' } = {}) => pick(TAGS, variant, 'tag')(region, STATUS[region.test]);
 

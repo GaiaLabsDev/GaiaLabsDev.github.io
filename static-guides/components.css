@@ -26,9 +26,7 @@ h1,h2,h3,.hero-title,.cards h4{font-family:"GaiaLabs Cut Mono Shadow","GaiaLabs 
 /* Status */
 .tag.cut{padding:.25rem .75rem;font:.94rem/1.2 "GaiaLabs Cut Mono",ui-monospace,Consolas,monospace;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
 .tag.cut.ok{background:#08543c;color:#d9f3e8}.tag.cut.open{background:#664700;color:#fff0c2}
-.meter{display:inline-flex;align-items:center;gap:.5rem;font-size:.88rem;font-weight:600;margin-right:.8rem}.meter>span{display:flex;gap:2px}
-.meter i{width:8px;height:14px;background:var(--raw)}.meter .on{background:var(--gfx)}.meter.ok .on{background:var(--text)}
-@media(forced-colors:active){.meter i,.pins,.stripe,.cursor{forced-color-adjust:none}}
+@media(forced-colors:active){.pins,.stripe,.cursor{forced-color-adjust:none}}
 
 /* Links, dividers, focus, selection */
 .link-gold{color:inherit;text-decoration:underline 3px var(--gfx);text-underline-offset:4px}

@@ -12,7 +12,7 @@ Play a build and tell us what is wrong: the game, the region, the version, and h
 
 ## Map a game
 
-Names, notes and documentation of the games are in [gaia-games](https://github.com/GaiaLabsDev/gaia-games). The unfinished regions in the [game library](/games/) show where work is left.
+Names, notes and documentation of the games are in [gaia-games](https://github.com/GaiaLabsDev/gaia-games). The page of each game in the [game library](/games/) shows how far its regions are, and their progress pages list the places to work on.
 
 1. Read [Getting started](/docs/getting-started/) and [Working with gaia-games](/docs/games-repo/).
 2. Make your change on a branch of `dev`, and run `npm run check` and the test of the game.

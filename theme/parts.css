@@ -26,6 +26,7 @@
 .gl-meter{display:flex;align-items:center;gap:.6rem;font-size:.94em;font-weight:700}
 .gl-meter::before{content:"";flex:none;width:98px;height:16px;--grid:repeating-linear-gradient(90deg,#000 0 8px,#0000 0 10px);background:linear-gradient(90deg,var(--gl-rule) var(--n),var(--gl-line) 0);-webkit-mask:var(--grid);mask:var(--grid)}
 .gl-meter.ok::before{background:linear-gradient(90deg,var(--gl-kind-text) var(--n),var(--gl-line) 0)}
+.gl-meters{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:.9em}.gl-meters>.gl-meter{gap:.4rem}.gl-meters>.gl-meter::before{width:38px}
 
 /* Cartridge: the first child is the picture of the label, the rest stands on the shell */
 .gl-cart{position:relative;display:block;padding-bottom:1.9rem;background:var(--gl-shell);color:var(--gl-bar-ink);border-radius:14px 14px 4px 4px;box-shadow:8px 8px 0 var(--gl-shell-shade);text-decoration:none;--gl-dim:var(--gl-shell-soft);--gl-bg:var(--gl-bar-ink);--gl-kind-raw:var(--gl-shell-raw);--gl-kind-data:var(--gl-shell-data)}
