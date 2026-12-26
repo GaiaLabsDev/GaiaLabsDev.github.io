@@ -1,0 +1,124 @@
+/* Looks from the style guide (/style-guide/). Loaded after site.css, only by pages that use them.
+   Markup: scripts/lib/components.mjs. Every colour is a token, so a theme (at the end) can change it. */
+:root{--face:normal;--head:var(--bg);--head-ink:var(--ink);--head-mark:var(--gfx);--btn:#ffc61a;--btn-ink:#0b2038;--btn-shadow:#07599e;--btn-line:#0a86dd;--chip:#0873bf;--pin:#ffc61a;--cart:#07294a;--cart-shadow:#9cc7ea;--mark:#ffe08a;--pointer:#0a86dd}
+@media(prefers-color-scheme:dark){:root{--face:--shadow-on-dark;--btn-shadow:#0a86dd;--btn-line:#5cc6ff;--cart:#123d66;--cart-shadow:#050f1c;--mark:#6b5208;--pointer:#5cc6ff}}
+h1,h2,h3,.hero-title,.cards h4{font-family:"GaiaLabs Cut Mono Shadow","GaiaLabs Cut Mono",ui-monospace,Consolas,monospace;font-palette:var(--face)}
+@keyframes blink{50%{opacity:0}}
+@keyframes rise{from{transform:scaleY(0)}}
+
+/* Pointer of a game menu */
+.cursor{display:inline-block;width:.6em;height:.7em;margin-right:.5em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);flex:none}
+
+/* Buttons. "cut" draws face and shadow as two layers, because clip-path would also cut off a box-shadow */
+.btn{background:var(--btn);color:var(--btn-ink)}
+.btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--btn-line)}
+.btn.soft{background:var(--soft);color:var(--link)}
+.btn.cut{position:relative;isolation:isolate;background:none;margin-right:1rem}
+.btn.cut::before,.btn.cut::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--btn);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.btn.cut::before{background:var(--btn-shadow);transform:translate(5px,5px)}
+.btn.cut:active{transform:translate(3px,3px)}.btn.cut:active::before{transform:translate(2px,2px)}
+.btn.chip{position:relative;background:var(--chip);color:#fff;margin-inline:6px 1rem}
+.btn.chip::before,.btn.chip::after{content:"";position:absolute;inset-block:5px;width:6px;background:repeating-linear-gradient(var(--pin) 0 6px,transparent 6px 11px)}
+.btn.chip::before{right:100%}.btn.chip::after{left:100%}
+.btn-cursor{display:inline-block;font:1.35rem/1.3 "GaiaLabs Cut Mono",ui-monospace,Consolas,monospace;color:inherit;text-decoration:none;padding-block:.4rem}
+.btn-cursor .cursor{color:var(--pointer)}.btn-cursor:hover{text-decoration:underline}
+
+/* Status */
+.tag.cut{padding:.25rem .75rem;font:.94rem/1.2 "GaiaLabs Cut Mono",ui-monospace,Consolas,monospace;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.tag.cut.ok{background:#08543c;color:#d9f3e8}.tag.cut.open{background:#664700;color:#fff0c2}
+.meter{display:inline-flex;align-items:center;gap:.5rem;font-size:.88rem;font-weight:600;margin-right:.8rem}.meter>span{display:flex;gap:2px}
+.meter i{width:8px;height:14px;background:var(--raw)}.meter .on{background:var(--gfx)}.meter.ok .on{background:var(--text)}
+@media(forced-colors:active){.meter i,.pins,.stripe,.cursor{forced-color-adjust:none}}
+
+/* Links, dividers, focus, selection */
+.link-gold{color:inherit;text-decoration:underline 3px var(--gfx);text-underline-offset:4px}
+.link-mark{color:inherit;text-decoration:none;background:linear-gradient(transparent 60%,var(--mark) 60%)}
+:is(.link-gold,.link-mark):hover{color:var(--link)}
+hr.pins{border:0;height:6px;background:repeating-linear-gradient(90deg,var(--pin) 0 14px,transparent 14px 24px)}
+hr.stripe{border:0;height:8px;background:linear-gradient(90deg,var(--code) 0 18%,var(--gfx) 18% 55%,var(--sound) 55% 72%,var(--data) 72% 90%,var(--text) 90%)}
+[data-focus=dashed] :focus-visible,.focus-dashed{outline:3px dashed var(--pointer);outline-offset:4px;background:#fff0c2;color:#0b2038}
+.focus-solid{outline:3px solid var(--focus);outline-offset:3px}
+[data-selection=gold] ::selection,[data-selection=gold]::selection{background:#ffc61a;color:#0b2038}
+
+/* Game cards: cartridges */
+.cards h4{margin:.8rem 0 .3rem;font-size:1.25rem}.cards a:hover h4{text-decoration:underline}
+.cart{position:relative;padding:1rem 1rem 2.1rem;background:var(--cart);border-radius:14px 14px 4px 4px;box-shadow:8px 8px 0 var(--cart-shadow)}
+.cart::after{content:"";position:absolute;inset:auto 1.75rem .5rem;height:1rem;background:repeating-linear-gradient(90deg,var(--pin) 0 12px,transparent 12px 22px)}
+.cart .label{display:block;padding:.75rem;background:#fff;color:var(--ink)}.carts .cart .map{height:7rem}
+.page :is(.cart,.saves) .map{margin:0}
+.carts{gap:2.4rem 2.2rem;padding-right:8px}.carts li,.carts .cart{height:100%}.carts .cart{display:flex}.carts .label{flex:1;min-width:0}
+.carts :is(h2,h3,h4){font-family:"GaiaLabs Cut Mono",ui-monospace,Consolas,monospace;margin:.6rem 0 .4rem}
+.tags{display:flex;flex-wrap:wrap;gap:.3rem}
+@media(prefers-reduced-motion:no-preference){.carts .cart{transition:transform .12s steps(3),box-shadow .12s steps(3)}}
+.carts .cart:is(:hover,:focus-visible){transform:translate(-3px,-3px);box-shadow:12px 12px 0 var(--cart-shadow)}
+
+/* Game cards: save-file menu */
+.saves{list-style:none;padding:0;margin:1.5rem 0 0;max-width:34rem}
+.saves a{display:flex;align-items:center;gap:.9rem;padding:.7rem .8rem;border:3px solid transparent;color:inherit;text-decoration:none}
+.saves .cursor{margin:0;font-size:1.3rem;color:transparent}.saves .map{width:4.5rem;height:2.75rem;flex:none}
+.saves :is(h2,h3,h4){margin:0;font:1.2rem/1.2 "GaiaLabs Cut Mono",ui-monospace,Consolas,monospace}.saves small{color:var(--dim);font-size:.88rem}
+/* The cursor is at the link with the keyboard focus, else under the mouse, else at the first link */
+.saves a:focus-visible,.saves:not(:has(a:focus-visible)) a:hover,.saves:not(:has(a:focus-visible,a:hover)) li:first-child a{background:var(--bg);border-color:var(--pointer)}
+.saves a:focus-visible .cursor,.saves:not(:has(a:focus-visible)) a:hover .cursor,.saves:not(:has(a:focus-visible,a:hover)) li:first-child .cursor{color:var(--pointer)}
+.cursor-menu{display:flex;flex-direction:column;align-items:flex-start;font:1.4rem/1.4 "GaiaLabs Cut Mono",ui-monospace,Consolas,monospace}
+.cursor-menu a{display:flex;align-items:baseline;color:inherit;text-decoration:none;padding-block:.2rem}.cursor-menu .cursor{visibility:hidden}
+.cursor-menu a:focus-visible,.cursor-menu:not(:has(a:focus-visible)) a:hover,.cursor-menu:not(:has(a:focus-visible,a:hover)) a:first-child{color:var(--gfx)}
+.cursor-menu a:focus-visible .cursor,.cursor-menu:not(:has(a:focus-visible)) a:hover .cursor,.cursor-menu:not(:has(a:focus-visible,a:hover)) a:first-child .cursor{visibility:visible}
+
+/* Heroes */
+.hero-title{font-size:clamp(2rem,5.2vw,3.8rem);line-height:1.1;margin:0 0 1.2rem;font-weight:400}
+[class^=hero-] p{font-size:1.2rem}[class^=hero-] .fine{font-size:.95rem}[class^=hero-] .actions{margin-block:1.6rem 0}
+.hero-block,.hero-dialog{--face:--shadow-on-dark;--ink:#eaf3fb;--dim:#bcd3e7;--raw:#123d66;--data:#6f9cc2;--code:#0a86dd;--gfx:#ffc61a;--focus:#ffc61a;--btn:#ffc61a;--btn-ink:#0b2038;--btn-shadow:#0a86dd;--btn-line:#5cc6ff;color:var(--ink)}
+.hero-block{margin-top:-1px;background:#07294a;padding-block:clamp(2.5rem,6vw,4.5rem) 1.5rem}.hero-block p{color:var(--dim)}.hero-block .btn.line{color:var(--ink)}
+.hero-block .map{height:clamp(9rem,20vw,15rem);margin-block:2.5rem 1rem}
+.caret{display:inline-block;width:.5em;height:.85em;margin-left:.15em;vertical-align:-.08em;background:#ffc61a}
+.hero-cart{background:var(--bg);padding-block:clamp(2rem,5vw,4rem) 1.5rem}.hero-cart p{color:var(--dim)}.hero-cart .pins{margin:3rem 0 0}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(2rem,4vw,3.5rem);align-items:center}.split .hero-title{font-size:clamp(2rem,4.4vw,3.4rem)}
+.cart.big{padding:3.6rem 1.75rem 2.9rem;margin-right:10px;border-radius:18px 18px 6px 6px;box-shadow:10px 10px 0 var(--cart-shadow)}
+.cart.big::before{content:"";position:absolute;top:1.6rem;left:50%;width:7.5rem;height:.85rem;margin-left:-3.75rem;border-radius:.5rem;background:#0a5da3}
+.cart.big::after{inset-inline:2.5rem;bottom:.8rem;height:1.2rem;background:repeating-linear-gradient(90deg,var(--pin) 0 16px,transparent 16px 30px)}
+.cart.big .label{background:#eaf3fb;padding:1.1rem}.cart.big .map{height:12rem}
+.plate{display:flex;flex-wrap:wrap;gap:.4rem 1rem;justify-content:space-between;align-items:baseline;margin-top:.8rem}.plate b{font:1.6rem/1 "GaiaLabs Cut Mono",ui-monospace,Consolas,monospace}
+.hero-dialog{background:linear-gradient(#11263e 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#11263e 1px,transparent 1px) 0 0/32px 32px,#0a1a2d;padding:clamp(2.5rem,7vw,6rem) max(1.75rem,4vw)}
+.dialog{position:relative;max-width:56rem;margin:auto;padding:clamp(1.4rem,4vw,2.6rem) clamp(1.2rem,4vw,3rem);background:#07294a;border:4px solid #eaf3fb;border-radius:6px;box-shadow:0 0 0 4px #0a1a2d,0 0 0 8px #0a86dd,14px 14px 0 8px #050f1c}
+.dialog .hero-title{font-size:clamp(1.8rem,4.6vw,3.2rem)}.dialog p{color:var(--dim);font:1.3rem/1.55 "GaiaLabs Cut Mono",ui-monospace,Consolas,monospace}
+.more{position:absolute;right:1.6rem;bottom:1.2rem;width:1.1rem;height:.8rem;background:#5cc6ff;clip-path:polygon(0 0,100% 0,50% 100%)}
+/* Blinks five times and then stays, so nothing keeps moving beside the text */
+@media(prefers-reduced-motion:no-preference){.caret,.more{animation:blink 1s steps(1) 5}.hero-block .map g{transform-box:view-box;transform-origin:bottom;animation:rise .5s steps(6) both;animation-delay:calc(var(--i)*50ms)}}
+@media(max-width:40rem){.dialog p,.dialog .cursor-menu{font-size:1.12rem}}
+@media(max-width:52rem){.split{grid-template-columns:minmax(0,1fr)}.cart.big .map{height:9rem}}
+
+/* Main menu on a phone. Wider screens show the usual row */
+.find-icon,.menu-toggle{display:none}
+header.menu-bar svg,header.menu-button .cursor{display:none}
+header.menu-button nav{position:static;margin:0;padding:0;border:0;background:none;color:inherit;width:auto;height:auto;overflow:visible;display:flex}
+footer .outside{display:none}
+@media(max-width:40rem){
+header:is(.menu-row,.menu-button,.menu-bar) .wrap{padding-block:.7rem}header:is(.menu-row,.menu-button,.menu-bar) .brand{width:auto}header:is(.menu-row,.menu-button,.menu-bar) .brand img{height:1.75rem}
+.menu-row .find-icon{display:grid;place-items:center;width:44px;height:44px;color:inherit}
+.menu-row nav{flex:1 0 100%;flex-wrap:nowrap;gap:1.4rem;font-size:1rem;overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin-inline:calc(-1*max(1.25rem,4vw));padding-inline:max(1.25rem,4vw) 3rem;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 3rem),transparent);mask:linear-gradient(90deg,#000 calc(100% - 3rem),transparent)}
+.menu-row nav a:focus-visible{outline-offset:-3px}.menu-row nav a[href="/search/"]{display:none}
+header.menu-button{position:sticky;top:0;z-index:1;background:var(--head)}header.menu-button .wrap{height:4.5rem;flex-wrap:nowrap}
+.menu-toggle{display:block;min-height:44px;padding:.4rem 1rem;font:inherit;font-weight:700;color:inherit;background:none;border:2px solid var(--btn-line);cursor:pointer}
+.menu-toggle span+span,header:has(nav:popover-open) .menu-toggle span:first-child{display:none}header:has(nav:popover-open) .menu-toggle span+span{display:inline}
+header.menu-button nav{display:none}
+header.menu-button nav:popover-open{display:flex;flex-flow:column nowrap;gap:.2rem;position:fixed;inset:4.5rem 0 0;padding:1.5rem;overflow:auto;background:#0a1a2d;color:#eaf3fb;--focus:#ffc61a;font:1.75rem/1.5 "GaiaLabs Cut Mono",ui-monospace,Consolas,monospace}
+header.menu-button nav a{border:0;padding:.1rem 0}header.menu-button .cursor{display:inline-block;visibility:hidden}
+header.menu-button nav a:is([aria-current],:hover,:focus-visible){color:#ffc61a}header.menu-button nav a:is([aria-current],:hover,:focus-visible) .cursor{visibility:visible}
+header.menu-button nav::after{content:"";flex:none;height:6px;margin-top:auto;background:repeating-linear-gradient(90deg,#ffc61a 0 12px,transparent 12px 22px)}
+html:has(header.menu-button nav:popover-open){overflow:hidden}
+.menu-bar nav{position:fixed;inset:auto 0 0;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:.4rem .25rem calc(.6rem + env(safe-area-inset-bottom,0px));background:#0a1a2d;color:#eaf3fb;border-top:3px solid #ffc61a;font-size:.8rem;font-weight:600;--focus:#ffc61a}
+.menu-bar nav a{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.4rem 0;border:0}.menu-bar nav a:is([aria-current],:hover){color:#ffc61a}.menu-bar nav a:focus-visible{outline-offset:-3px}
+header.menu-bar svg{display:block}.menu-bar nav a:not(:has(svg)){display:none}
+body:has(.menu-bar){padding-bottom:5.5rem;scroll-padding-bottom:5.5rem}footer .outside{display:list-item}
+}
+@media print{.menu-bar nav,.menu-toggle{display:none!important}}
+
+/* Themes. On <html> for a page, or on any element for a part of one. "paper" is the label of a cartridge: light in every theme */
+[data-theme=navy],[data-theme=daybreak],.paper{--face:normal;--bg:#fff;--soft:#eef6fc;--ink:#0b2038;--dim:#4a6078;--line:#cbdcea;--link:#07599e;--code:#0a86dd;--gfx:#ffc61a;--data:#6f9cc2;--raw:#dbe6ef;--okbg:#d9f3e8;--okfg:#08543c;--openbg:#fff0c2;--openfg:#664700;--focus:#b35c00;--mark:#ffe08a;--pointer:#0a86dd;color-scheme:light}
+[data-theme=navy],[data-theme=daybreak]{--head:#07294a;--head-ink:#eaf3fb;--head-mark:#ffc61a;--head-focus:#ffc61a;--btn:#ffc61a;--btn-ink:#0b2038;--btn-shadow:#07599e;--btn-line:#0a86dd;--cart:#07294a;--cart-shadow:#9cc7ea}
+[data-theme=daybreak]{--bg:#eaf3fb;--soft:#d3e7f6;--ink:#07294a;--dim:#2c4a68;--line:#a9cde9;--raw:#c3d9ea;--okbg:#ffc61a;--okfg:#0b2038;--head:#5cc6ff;--head-ink:#07294a;--head-mark:#07294a;--head-focus:#07294a;--btn:#07599e;--btn-ink:#fff;--btn-shadow:#5cc6ff}
+[data-theme=night]{--face:--shadow-on-dark;--bg:#0a1a2d;--soft:#11263e;--ink:#eaf3fb;--dim:#a5bbd0;--line:#28425e;--link:#5cc6ff;--code:#0a86dd;--gfx:#ffc61a;--data:#5f86a8;--raw:#1d3550;--okbg:#0d4030;--okfg:#a5efd2;--openbg:#4a3805;--openfg:#ffe08a;--focus:#ffc61a;--head:#11263e;--head-ink:#eaf3fb;--head-mark:#ffc61a;--head-focus:#ffc61a;--btn:#ffc61a;--btn-ink:#0b2038;--btn-shadow:#0a86dd;--btn-line:#5cc6ff;--cart:#123d66;--cart-shadow:#050f1c;--mark:#6b5208;--pointer:#5cc6ff;color-scheme:dark}
+[data-theme]{background:var(--bg);color:var(--ink)}
+[data-theme] body>header,.theme-head{background:var(--head);color:var(--head-ink);--focus:var(--head-focus)}
+[data-theme] header nav a:is(:hover,[aria-current]){border-color:var(--head-mark)}

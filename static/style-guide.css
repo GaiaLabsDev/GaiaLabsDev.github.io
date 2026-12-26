@@ -1,0 +1,20 @@
+/* Only the frame of /style-guide/ itself. The looks are in components.css */
+#theme-picker{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:.6rem;border-bottom:1px solid var(--line)}
+#theme-picker fieldset{display:flex;flex-wrap:wrap;gap:.3rem 1.3rem;border:0;margin:0;padding:0}#theme-picker legend{float:left;font-weight:700;margin-right:1.3rem}
+#theme-picker label{display:flex;gap:.45rem;align-items:center;font-weight:400}#theme-picker input{margin:0;width:1.1rem;height:1.1rem}
+html:has(#theme-picker){scroll-padding-top:5rem}
+.jump ul{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;list-style:none;padding:0}
+.page>h2{margin-top:4rem}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1.5rem 2.5rem}.looks.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+.look{min-width:0;display:flex;flex-direction:column}.look.wide{margin-bottom:3rem}.look>h3{margin:1rem 0 .2rem}.look>.fine{margin:0 0 .8rem}.look summary{color:var(--dim);font-size:.92rem;margin-top:.5rem}.look pre{margin:.3rem 0}
+.demo{padding:1.4rem 1.2rem;border:1px solid var(--line);margin-top:auto}.demo.plain{padding:0}.demo p{margin:0}.demo hr{margin:.8rem 0}
+.pad{padding:1.6rem 1.4rem}.pad img,.theme-head img{display:block;max-width:100%;height:auto}.white{background:#fff}.navy{background:#07294a}
+.sample{font-size:2.6rem;line-height:1.1}.mono{font-family:"GaiaLabs Cut Mono",monospace}.selected{background:#ffc61a;color:#0b2038}
+.theme{border:1px solid var(--line);margin-top:auto}.theme-head{display:flex;gap:1rem;align-items:center;padding:.8rem 1.1rem;font-size:.9rem}.theme-head img{width:8rem;margin-right:auto}
+.theme-body{padding:1.2rem 1.1rem .4rem}.theme-body p{margin:0 0 .8rem}.theme-body .hero-title{font-size:1.75rem}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;list-style:none;margin:0;padding:.4rem 1.1rem 1.1rem;font-size:.8rem}.swatches i{display:block;height:2.6rem;border:1px solid var(--line)}
+.stage{overflow:hidden;border:1px solid var(--line)}
+.phone{display:block;width:min(100%,356px);height:640px;margin:.5rem auto;border:8px solid #0b2038;border-radius:28px;background:#07294a}
+/* The phone frames, without the scroll bar of a computer */
+@media(max-width:24rem){html:has(.menu-row,.menu-button,.menu-bar){scrollbar-width:none}}
+@media(max-width:40rem){#theme-picker{position:static}html:has(#theme-picker){scroll-padding-top:1rem}}
