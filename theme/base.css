@@ -1,0 +1,25 @@
+/* Plain elements, for sites that are mostly text. A site with its own base styles leaves this file out. Everything is in a layer, so the styles of a site always win */
+@layer gaialabs.base,gaialabs.parts;
+@layer gaialabs.base{
+*{box-sizing:border-box}
+[hidden]{display:none!important}img{max-width:100%;height:auto}
+body{margin:0;overflow-wrap:break-word;background:var(--gl-bg);color:var(--gl-ink);font:1.125rem/1.65 var(--gl-copy)}
+::selection{background:var(--gl-gold);color:var(--gl-gold-ink)}
+h1,h2,h3,h4,h5,h6{font-family:var(--gl-head);font-weight:400;line-height:var(--gl-head-line);text-wrap:balance}
+h1{font-size:clamp(1.9rem,4.4vw,3.2rem);margin:0 0 1rem;text-shadow:.03em .03em 0 var(--gl-shade),.06em .06em 0 var(--gl-shade),.09em .09em 0 var(--gl-shade),.12em .12em 0 var(--gl-shade)}
+h2{font-size:1.75rem;margin:2.8rem 0 .7rem;text-shadow:.035em .035em 0 var(--gl-shade),.07em .07em 0 var(--gl-shade)}
+h3{font-size:1.3rem;margin:2rem 0 .5rem}h4,h5,h6{font-size:1.1rem;margin:1.6rem 0 .4rem}
+a:not([class]){color:var(--gl-link);font-weight:600;text-decoration:none;background:linear-gradient(var(--gl-rule),var(--gl-rule)) 0 100%/100% 2px no-repeat;padding-bottom:2px}
+a:not([class]):hover{color:var(--gl-ink);background-size:100% 5px}
+code,pre{font-family:var(--gl-code);font-variant-ligatures:none;font-kerning:none;font-size:.94em}
+code{overflow-wrap:anywhere;background:var(--gl-soft);padding:.05em .3em}
+pre{overflow:auto;padding:1rem;line-height:1.45;background:var(--gl-raised);border:1px solid var(--gl-line)}pre code{padding:0;background:none;font-size:1em;overflow-wrap:normal}
+blockquote{margin:1rem 0;padding:.1rem 1rem;background:var(--gl-raised);border-left:4px solid var(--gl-rule)}
+hr{border:0;height:6px;margin:1.6rem 0;background:linear-gradient(90deg,var(--gl-rule) 58%,transparent 0) 0 0/24px 100% round}
+table{border-collapse:collapse;width:100%}caption{text-align:left;color:var(--gl-dim);padding-bottom:.4rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem 1.1rem .45rem 0;border-bottom:1px solid var(--gl-line)}
+input,select{font:inherit;color:inherit;max-width:100%;min-height:2.75rem;padding:.4rem .7rem;background:var(--gl-raised);border:2px solid var(--gl-dim)}
+label{font-weight:600}summary{cursor:pointer;padding-block:.35rem}mark{background:var(--gl-fill);color:var(--gl-ink)}
+@media(prefers-reduced-motion:no-preference){a:not([class]){transition:background-size .16s steps(5)}}
+@media(forced-colors:active){a:not([class]){text-decoration:underline}}
+}

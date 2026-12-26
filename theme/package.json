@@ -1,0 +1,12 @@
+{
+  "name": "@gaialabs/theme",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The look of the GaiaLabs sites: colours, fonts, parts, and a theme choice that all gaia.studio sites share",
+  "license": "MIT",
+  "type": "module",
+  "exports": { "./parts.mjs": "./parts.mjs", "./build.mjs": "./build.mjs", "./*": "./out/*" },
+  "files": ["out", "fonts", "*.mjs", "logo.json", "README.md"],
+  "scripts": { "build": "node build.mjs out", "prepack": "node build.mjs out" },
+  "engines": { "node": ">=22.18" }
+}

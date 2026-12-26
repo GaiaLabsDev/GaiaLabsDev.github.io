@@ -58,15 +58,16 @@ export function readGames(source) {
     }).sort((a, b) => a.title.localeCompare(b.title));
 }
 
-/** One column per bank of 64 KiB, from top to bottom, one row per 512 bytes */
-export function mapSvg({ size, cells }, label) {
-    const banks = size / BANK, rows = BANK / CELL, paths = KINDS.map(() => '');
-    for (let bank = 0; bank < banks; bank++) for (let y = 0; y < rows;) {
+/** One column per bank of 64 KiB, from top to bottom, one row per 512 bytes
+ * @param byBank puts each column in a <g> with its number in --i, so that styles can move it */
+export function mapSvg({ size, cells }, label, { byBank } = {}) {
+    const banks = size / BANK, rows = BANK / CELL, columns = Array.from({ length: byBank ? banks : 1 }, () => KINDS.map(() => ''));
+    for (let bank = 0; bank < banks; bank++) for (let y = 0, paths = columns[byBank ? bank : 0]; y < rows;) {
         const k = cells[bank * rows + y]; let end = y + 1;
         while (end < rows && cells[bank * rows + end] === k) end++;
         paths[k] += `M${bank} ${y}h.94v${end - y}h-.94z`;
         y = end;
     }
-    return `<svg class="map" viewBox="0 0 ${banks} ${rows}" preserveAspectRatio="none" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${paths.map((d, i) => d && `<path class="k-${KINDS[i][0]}" d="${d}"/>`).join('')}</svg>`;
+    return `<svg class="map" viewBox="0 0 ${banks} ${rows}" preserveAspectRatio="none" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${columns.map((paths, bank) => { const drawn = paths.map((d, i) => d && `<path class="k-${KINDS[i][0]}" d="${d}"/>`).join(''); return byBank ? `<g style="--i:${bank}">${drawn}</g>` : drawn; }).join('')}</svg>`;
 }
 export const legend = `<ul class="legend">${[...KINDS.slice(1), KINDS[0]].map(([k, t]) => `<li><i class="k-${k}"></i>${t}</li>`).join('')}</ul>`;

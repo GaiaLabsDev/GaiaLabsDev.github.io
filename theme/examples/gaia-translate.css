@@ -1,0 +1,5 @@
+/* A trial, not in use: gives Gaia Translate the shared look by filling its own variables. It would replace the two colour blocks in its index.css */
+:root:root{--bg:var(--gl-bg);--surface:var(--gl-raised);--surface-2:var(--gl-soft);--fg:var(--gl-ink);--muted:var(--gl-dim);--line:var(--gl-line);
+--brand:var(--gl-link);--brand-strong:var(--gl-ink);--brand-fg:var(--gl-on-link);--brand-soft:var(--gl-soft);
+--good:var(--gl-good);--good-soft:var(--gl-good-soft);--warn:var(--gl-warn);--warn-soft:var(--gl-warn-soft);--bad:var(--gl-bad);--bad-soft:var(--gl-bad-soft);--gold:var(--gl-warn)}
+body{font-family:var(--gl-copy)}h1,h2{font-family:var(--gl-head);font-weight:400;letter-spacing:0}.font-mono{font-family:var(--gl-code)}

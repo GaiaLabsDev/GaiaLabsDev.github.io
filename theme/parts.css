@@ -1,0 +1,100 @@
+/* The parts. Rules: one class per part, written gl-name; a look is one more word on the same element; decoration is ::before and ::after, never an element; colours come from tokens.css */
+@layer gaialabs.base,gaialabs.parts;
+@layer gaialabs.parts{
+.gl-deep{background:var(--gl-bg);color:var(--gl-ink)}
+
+/* Button. ::before is the shadow, ::after the face. When pressed the face drops onto the shadow, and the padding moves the text along */
+.gl-button{--face:var(--gl-gold);--on:var(--gl-gold-ink);--lit:var(--gl-gold-lit);--press:var(--gl-gold-press);--drop:var(--gl-drop);
+--x:1.4rem;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:3.3rem;padding:.4rem calc(var(--x) + 5px) calc(.4rem + 5px) var(--x);border:0;background:none;color:var(--on);font:700 1em/1.2 var(--gl-copy);text-decoration:none;cursor:pointer}
+.gl-button::before,.gl-button::after{content:"";position:absolute;z-index:-1;clip-path:var(--gl-cut)}
+.gl-button::before{inset:5px 0 0 5px;background:var(--drop)}.gl-button::after{inset:0 5px 5px 0;background:var(--face)}
+.gl-button:hover::after{background:var(--lit)}.gl-button:active::after{background:var(--press);translate:5px 5px}
+.gl-button:active{padding:calc(.4rem + 5px) var(--x) .4rem calc(var(--x) + 5px)}
+.gl-button.small{--x:1rem;min-height:3rem;font-size:.94em}
+.gl-button.sea{--face:var(--gl-sea);--on:var(--gl-on-dark);--lit:var(--gl-sea-lit);--press:var(--gl-sea-press);--drop:var(--gl-drop-2)}
+.gl-button.land{--face:var(--gl-land);--on:var(--gl-on-dark);--lit:var(--gl-land-lit);--press:var(--gl-land-press);--drop:var(--gl-drop-2)}
+.gl-button.ember{--face:var(--gl-ember);--on:var(--gl-on-dark);--lit:var(--gl-ember-lit);--press:var(--gl-ember-press);--drop:var(--gl-drop-2)}
+.gl-button.paper{--face:var(--gl-raised);--on:var(--gl-ink);--lit:var(--gl-fill);--press:var(--gl-line);--drop:var(--gl-dim)}
+.gl-button.quiet{--face:var(--gl-raised);--on:var(--gl-ink);--lit:var(--gl-fill);--press:var(--gl-line);--drop:var(--gl-link)}
+.gl-button.quiet::before{inset:0 5px 5px 0}.gl-button.quiet::after{inset:2px 7px 7px 2px;translate:none}.gl-button.quiet:active{padding:.4rem calc(var(--x) + 5px) calc(.4rem + 5px) var(--x)}
+.gl-button:disabled{--face:var(--gl-soft);--lit:var(--gl-soft);--press:var(--gl-soft);--on:var(--gl-dim);--drop:var(--gl-line);cursor:not-allowed}
+.gl-actions{display:flex;flex-wrap:wrap;gap:.9rem 1rem;align-items:center}
+
+/* Tag and meter */
+.gl-tag{display:inline-block;padding:.22rem .7rem;font:.94rem/1.25 var(--gl-label);max-width:100%;background:var(--gl-dim);color:var(--gl-bg);clip-path:var(--gl-cut)}
+.gl-tag.ok{background:var(--gl-ok-bg);color:var(--gl-ok-ink)}.gl-tag.open{background:var(--gl-open-bg);color:var(--gl-open-ink)}.gl-tag.stop{background:var(--gl-stop-bg);color:var(--gl-stop-ink)}
+.gl-meter{display:flex;align-items:center;gap:.6rem;font-size:.94em;font-weight:700}
+.gl-meter::before{content:"";flex:none;width:98px;height:16px;--grid:repeating-linear-gradient(90deg,#000 0 8px,#0000 0 10px);background:linear-gradient(90deg,var(--gl-rule) var(--n),var(--gl-line) 0);-webkit-mask:var(--grid);mask:var(--grid)}
+.gl-meter.ok::before{background:linear-gradient(90deg,var(--gl-kind-text) var(--n),var(--gl-line) 0)}
+
+/* Cartridge: the first child is the picture of the label, the rest stands on the shell */
+.gl-cart{position:relative;display:block;padding-bottom:1.9rem;background:var(--gl-shell);color:var(--gl-bar-ink);border-radius:14px 14px 4px 4px;box-shadow:8px 8px 0 var(--gl-shell-shade);text-decoration:none;--gl-dim:var(--gl-shell-soft);--gl-bg:var(--gl-bar-ink);--gl-kind-raw:var(--gl-shell-raw);--gl-kind-data:var(--gl-shell-data)}
+.gl-cart::after{content:"";position:absolute;inset:auto 1.4rem .5rem;height:.8rem;background:linear-gradient(90deg,transparent 21%,var(--gl-gold) 0 79%,transparent 0) 0 0/21px 100% round}
+.gl-cart>:first-child{display:block;width:100%;height:var(--art,9.5rem);margin:0;border-radius:14px 14px 0 0}
+.gl-cart>:not(:first-child){margin:.8rem 1.1rem 0}
+.gl-cart :is(h2,h3,h4){font-size:1.3rem;text-shadow:none}
+a.gl-cart:is(:hover,:focus-visible){translate:-3px -3px;box-shadow:11px 11px 0 var(--gl-shell-shade)}
+
+/* Card: a picture if there is one, a heading, a text, buttons. With one destination the whole card is the link, and an arrow says so */
+.gl-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;height:100%;padding:0 1.2rem 1.2rem;background:var(--gl-raised);color:var(--gl-ink);border:2px solid var(--gl-line);text-decoration:none}
+.gl-card>*{margin:.7rem 0 0}.gl-card>:first-child{margin-top:1.2rem}.gl-card>svg:first-child{flex:none;width:calc(100% + 2.4rem);height:6.5rem;margin:0 -1.2rem .3rem}
+.gl-card>.gl-actions{margin-top:auto;padding-top:1.1rem;gap:.6rem}
+a.gl-card{padding-right:3rem}a.gl-card>svg:first-child{width:calc(100% + 4.2rem);margin-right:-3rem}a.gl-card>:is(h2,h3){color:var(--gl-link)}
+a.gl-card::after{content:"";position:absolute;right:1.2rem;bottom:1.4rem;width:.8rem;height:1rem;background:var(--gl-link);clip-path:polygon(0 0,100% 50%,0 100%)}
+a.gl-card:is(:hover,:focus-visible){border-color:var(--gl-pointer);box-shadow:5px 5px 0 var(--gl-shade)}
+
+/* Text window: a note in the colours of the page, or the navy window of a game */
+.gl-window{--tone:var(--gl-link);--name:var(--gl-on-link);position:relative;margin:1.8rem 6px 6px;padding:1.6rem 1.3rem 1.1rem;background:var(--gl-raised);color:var(--gl-ink);border:3px solid var(--tone);border-radius:3px;box-shadow:0 0 0 3px var(--gl-bg),0 0 0 6px var(--tone)}
+.gl-window>strong:first-child{position:absolute;top:-1.05rem;left:.9rem;padding:.2rem .7rem;font:1.1rem/1.3 var(--gl-label);background:var(--tone);color:var(--name)}
+.gl-window>p{margin:0 0 .4rem}
+.gl-window.good{--tone:var(--gl-good);--name:var(--gl-bg)}.gl-window.warn{--tone:var(--gl-gold);--name:var(--gl-gold-ink)}.gl-window.stop{--tone:var(--gl-bad);--name:var(--gl-bg)}
+.gl-window.game{--tone:var(--gl-bar-ink);--name:var(--gl-navy);background:var(--gl-bg);border-radius:5px;box-shadow:0 0 0 4px var(--gl-window-gap),0 0 0 7px var(--gl-window-edge)}
+.gl-window.game>p{font:1.2em/1.5 var(--gl-label);text-wrap:pretty;margin:.2rem 0 .8rem}
+dialog.gl-window{position:fixed;inset:0;height:fit-content;width:min(34rem,calc(100vw - 3rem));margin:auto;overflow:visible}
+dialog::backdrop,[popover]::backdrop{background:linear-gradient(var(--gl-scrim-line) 50%,#0000 0) 0 0/100% 4px,var(--gl-scrim)}
+
+/* Menu of a game: the arrow stands at the line you are on */
+.gl-choices{display:flex;flex-direction:column;font:1.3rem/1.3 var(--gl-label)}
+.gl-choices a,#gl-menu a{color:inherit;font-weight:400;text-decoration:none;background:none;padding:0}
+.gl-choices a{display:flex;align-items:center;min-height:44px}
+.gl-choices a::before{content:"";flex:none;width:.6em;height:.7em;margin-right:.55em;clip-path:polygon(0 0,100% 50%,0 100%)}
+.gl-choices a:is(:hover,:focus-visible),.gl-choices:not(:has(:hover,:focus-visible)) a:first-child{color:var(--gl-pointer);background:none}
+.gl-choices a:is(:hover,:focus-visible)::before,.gl-choices:not(:has(:hover,:focus-visible)) a:first-child::before{background:currentColor}
+
+/* Top bar. On a phone the menu is a text window at the thumb */
+.gl-bar{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:.3rem 1.8rem;align-items:center;padding:.8rem max(1.25rem,4vw,(100% - 74rem)/2 + 4vw);background:var(--gl-bar);color:var(--gl-bar-ink);border-bottom:4px solid var(--gl-bar-line);--gl-pointer:var(--gl-gold)}
+.gl-bar>a{margin-right:auto;padding:0;background:none}.gl-bar img{display:block}.gl-bar>button{display:none}
+#gl-menu{position:static;display:flex;flex-wrap:wrap;gap:0 1.4rem;width:auto;height:auto;margin:0;padding:0;overflow:visible;border:0;background:none;color:inherit}
+#gl-menu a{padding:.5rem 0;border-bottom:3px solid transparent}#gl-menu a:is(:hover,[aria-current]){border-color:var(--gl-gold)}
+@media(max-width:44rem){
+.gl-bar{position:sticky;top:0;flex-wrap:nowrap;gap:.5rem;padding-block:.5rem}.gl-bar img{width:180px;height:auto}.gl-bar>button{display:inline-flex}
+#gl-menu:not(:popover-open){display:none}
+#gl-menu:popover-open{position:fixed;inset:auto 14px 16px;flex-flow:column;gap:0;padding:.8rem;overflow:auto;max-height:calc(100dvh - 6rem);font:1.4rem/1.2 var(--gl-head);background:var(--gl-raised);color:var(--gl-ink);border:3px solid var(--gl-link);border-radius:5px;box-shadow:0 0 0 3px var(--gl-bg),0 0 0 6px var(--gl-link)}
+#gl-menu:popover-open a{display:flex;align-items:center;min-height:3rem;padding:0 .4rem;border:0}
+#gl-menu a::before{content:"";flex:none;width:.6em;height:.7em;margin-right:.55em;clip-path:polygon(0 0,100% 50%,0 100%)}#gl-menu a:is(:hover,:focus-visible,[aria-current])::before{background:var(--gl-link)}
+#gl-menu a[aria-current]{background:var(--gl-soft)}
+html:has(#gl-menu:popover-open){overflow:hidden}
+}
+
+/* Focus: a frame, and with theme.js the map cursor. Menus have an arrow of their own */
+:focus-visible{outline:3px solid var(--gl-pointer);outline-offset:3px}
+main:focus-visible{outline:0}
+:is(.gl-choices,#gl-menu:popover-open,.gl-list) a:focus-visible{outline:2px solid var(--gl-pointer);outline-offset:-2px}
+.gl-ring{display:none}
+@supports(anchor-name:--f) and (top:anchor(top)){
+body:has(>.gl-ring) :focus-visible:not([popover]:popover-open *,.gl-choices a,.gl-list a,main){outline:2px solid transparent;anchor-name:--gl-focus}
+:is(body:has(:focus-visible:not(dialog *,[popover]:popover-open *,.gl-choices a,.gl-list a,main)),dialog:has(:focus-visible:not(.gl-choices a)))>.gl-ring{display:block;position:fixed;position-anchor:--gl-focus;position-visibility:anchors-visible;z-index:9;pointer-events:none;inset:calc(anchor(top) - 8px) calc(anchor(right) - 8px) calc(anchor(bottom) - 8px) calc(anchor(left) - 8px);outline:2px solid var(--gl-pointer);outline-offset:-2px}
+.gl-ring::before,.gl-ring::after{content:"";position:absolute;left:50%;translate:-50%;clip-path:polygon(0 0,100% 0,50% 100%)}
+.gl-ring::before{bottom:calc(100% - 8px);width:24px;height:16px;background:var(--gl-navy)}.gl-ring::after{bottom:calc(100% - 3.5px);width:14px;height:9px;background:var(--gl-gold)}
+body:has(:is(.gl-bar,.gl-deep) :focus-visible)>.gl-ring{--gl-pointer:var(--gl-gold)}
+/* No room above the top bar: there the arrow points up from below */
+body:has(.gl-skip:focus-visible,.gl-bar :focus-visible)>.gl-ring::before{bottom:auto;top:calc(100% - 8px);rotate:180deg}
+body:has(.gl-skip:focus-visible,.gl-bar :focus-visible)>.gl-ring::after{bottom:auto;top:calc(100% - 3.5px);rotate:180deg}
+}
+.gl-skip{position:absolute;left:-99rem}.gl-skip:focus{left:1rem;top:1rem;z-index:4;padding:.5rem 1rem;background:var(--gl-raised);color:var(--gl-link)}
+
+@keyframes gl-drop{from{transform:translateY(-14px)}}@keyframes gl-unfold{from{clip-path:inset(48% -20px)}to{clip-path:inset(-40px -20px)}}
+@media(prefers-reduced-motion:no-preference){.gl-ring::before,.gl-ring::after{animation:gl-drop .3s steps(3)}dialog.gl-window[open]{animation:gl-unfold .18s steps(6)}.gl-button::after{transition:translate .09s steps(3)}.gl-cart{transition:translate .12s steps(3)}}
+@media(max-width:44rem) and (prefers-reduced-motion:no-preference){#gl-menu:popover-open{animation:gl-unfold .18s steps(6)}}
+@media(forced-colors:active){.gl-button,.gl-meter,.gl-tag{forced-color-adjust:none}}
+}

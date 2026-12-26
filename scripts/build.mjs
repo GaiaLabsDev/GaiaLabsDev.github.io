@@ -3,10 +3,18 @@
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { listExports } from './lib/api.mjs';
+import { outsideBar, siteHeader, THEMES } from './lib/components.mjs';
+import { design } from './lib/design.mjs';
 import { KINDS, legend, mapSvg, readGames } from './lib/games.mjs';
+import { cards, covers, game, icon, linkCard, pile } from './lib/hub.mjs';
 import { createRenderer, withoutQuotes } from './lib/markdown.mjs';
 import { latestRelease, manifest, npmVersion } from './lib/remote.mjs';
+import { OLD_GUIDES } from './lib/options.mjs';
+import { styleGuide } from './lib/styleguide.mjs';
+import { styleGuide2 } from './lib/styleguide2.mjs';
 import { esc, external, json, num, read, table, walk } from './lib/util.mjs';
+import { buildTheme } from '../theme/build.mjs';
+import { box, button, choices, early, header as bar, picker, tag } from '../theme/parts.mjs';
 import { fetchSources } from './sources.mjs';
 
 const root = join(import.meta.dirname, '..'), dist = join(root, 'dist');
@@ -16,6 +24,8 @@ const kitDir = join(sources.kit.dir, 'packages'), coreDocs = join(kitDir, 'core/
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 cpSync(join(root, 'static'), dist, { recursive: true });
+if (OLD_GUIDES) cpSync(join(root, 'static-guides'), dist, { recursive: true });
+buildTheme(join(dist, 'theme'), dist);
 
 // ---- Which source file becomes which page ----
 const pages = new Map(), docs = [];
@@ -53,14 +63,16 @@ const written = [];
 const NAV = [['/games/', 'Games'], ['/docs/', 'Docs'], ['/projects/', 'Projects'], ['/about/', 'About'], ['/support/', 'Support'], ['/search/', 'Search']];
 const FOOT = [['/docs/getting-started/', 'Getting started'], ['/contribute/', 'Contribute'], ['/licenses/', 'Licenses and credits'], ...site.social.map(([t, h]) => [h, t])];
 const links = list => list.map(([href, text]) => `<li><a href="${href}">${text}</a></li>`).join('');
-/** @param section filter of the search; undefined keeps the page out of it */
-function page(url, { title, description = site.description, body, section, scripts = '', index = true }) {
+/** @param section filter of the search; undefined keeps the page out of it
+ * @param old the frame of the first two style guides, with site.css; the options after it are only for that
+ * @param theme key of THEMES, @param menu key of MENUS (both in components.mjs), @param current menu item to mark, if the address does not tell
+ * @param styles more style sheets */
+function page(url, { title, description = site.description, body, section, scripts = '', index = true, old, theme, menu, header, attrs = '', styles = [], current = NAV.find(([href]) => url.startsWith(href))?.[0] }) {
     const full = url === '/' ? `${site.name}: take a SNES game apart, put it back together` : `${title} | ${site.name}`;
-    const current = NAV.find(([href]) => url.startsWith(href))?.[0];
     const file = url.endsWith('/') ? join(dist, url, 'index.html') : join(dist, url);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, `<!doctype html>
-<html lang="en">
+<html lang="en"${theme ? ` data-theme="${theme}"` : ''}${attrs}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -68,19 +80,21 @@ function page(url, { title, description = site.description, body, section, scrip
 <meta name="description" content="${esc(description)}">
 ${index ? `<link rel="canonical" href="${site.url}${url}">` : '<meta name="robots" content="noindex">'}
 <meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${site.url}${url}"><meta property="og:image" content="${site.url}/android-chrome-512x512.png">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon-32x32.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/site.css">
-<script src="/site.js" type="module"></script>${scripts}
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="${old ? '/favicon.svg' : '/theme/icon.svg'}" type="image/svg+xml"><link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${old ? `<link rel="preload" href="/fonts/GaiaLabsCutMonoShadow-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">` : `<script>${early}</script>
+<link rel="preload" href="/theme/fonts/GaiaLabsCutMono-BoldWide.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/theme/theme.css"><link rel="stylesheet" href="/hub.css">`}${styles.map(href => `<link rel="stylesheet" href="${href}">`).join('')}
+<script src="/site.js" type="module"></script>${old ? '' : '<script src="/theme/theme.js" type="module"></script>'}${scripts}
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap"><a class="brand" href="/"><img src="/android-chrome-192x192.png" width="40" height="40" alt="">GaiaLabs</a>
-<nav aria-label="Main">${NAV.map(([href, text]) => `<a href="${href}"${href === current ? ` aria-current="${href === url ? 'page' : 'true'}"` : ''}>${text}</a>`).join('')}</nav></div></header>
+<a class="${old ? 'skip' : 'gl-skip'}" href="#main">Skip to content</a>
+${old ? header ?? siteHeader(NAV, { url, current, menu, logoOn: THEMES[theme]?.logoOn }) : bar(NAV, { url, current })}
 <main id="main" tabindex="-1"${section ? ' data-pagefind-body' : ''}>${section ? `<span hidden data-pagefind-filter="section" data-pagefind-meta="section">${esc(section)}</span>` : ''}
 ${body}
 </main>
-<footer><div class="wrap"><nav aria-label="More"><ul>${links(FOOT)}</ul></nav>
-<p>GaiaLabs is a fan project. It is not affiliated with the rights holders of any game, and provides no ROMs: you need your own copy.</p></div></footer>
+<footer>${old ? '<div class="wrap">' : ''}<nav aria-label="More"><ul>${menu === 'bar' ? links(outsideBar(NAV)).replaceAll('<li>', '<li class="outside">') : ''}${links(FOOT)}</ul></nav>
+<p>GaiaLabs is a fan project. It is not affiliated with the rights holders of any game, and provides no ROMs: you need your own copy.</p>${old ? '</div>' : picker}</footer>
 </body>
 </html>
 `);
@@ -88,7 +102,7 @@ ${body}
 }
 const crumbs = list => `<nav class="crumb" data-pagefind-ignore aria-label="Breadcrumb">${list.map(([href, text]) => `<a href="${href}">${esc(text)}</a>`).join(' / ')}</nav>`;
 const summaryOf = html => /<p>([\s\S]*?)<\/p>/.exec(html)?.[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&').trim().slice(0, 200);
-const searchForm = section => `<form class="find" role="search" action="/search/"><label>Search the docs<input type="search" name="q"></label>${section ? `<input type="hidden" name="section" value="${esc(section)}">` : ''}<button class="btn">Search</button></form>`;
+const searchForm = section => `<form class="find" role="search" action="/search/"><label>Search the docs<input type="search" name="q"></label>${section ? `<input type="hidden" name="section" value="${esc(section)}">` : ''}${button('Search', 'paper small')}</form>`;
 
 // ---- Read all docs first: menus need every title ----
 for (const doc of docs) {
@@ -114,7 +128,7 @@ const extra = [
 ];
 const menuOf = nav => [...extra.filter(d => d.nav === nav && nav !== 'Kit'), ...docs.filter(d => d.nav === nav), ...extra.filter(d => d.nav === nav && nav === 'Kit')];
 const item = (d, url) => `<li><a href="${d.url}"${d.url === url ? ' aria-current="page"' : ''}>${esc(d.label)}</a></li>`;
-const docsMenu = url => `<details class="docnav" open><summary>Documentation menu</summary>${searchForm('Docs')}<nav aria-label="Documentation">${['Start', 'Map a ROM', 'Kit', 'Game folders', 'Whitepapers'].map(nav => `<h2>${nav}</h2><ul>${menuOf(nav).map(d => item(d, url)).join('')}</ul>`).join('')}<h2>Games</h2><ul>${games.map(g => item({ url: g.docs.length ? `/games/${g.id}/docs/` : `/games/${g.id}/`, label: g.title }, url)).join('')}</ul></nav></details>`;
+const docsMenu = url => `<details class="docnav" open><summary>Documentation menu</summary>${searchForm('Docs')}<nav class="gl-list" aria-label="Documentation">${['Start', 'Map a ROM', 'Kit', 'Game folders', 'Whitepapers'].map(nav => `<h2>${nav}</h2><ul>${menuOf(nav).map(d => item(d, url)).join('')}</ul>`).join('')}<h2>Games</h2><ul>${games.map(g => item({ url: g.docs.length ? `/games/${g.id}/docs/` : `/games/${g.id}/`, label: g.title }, url)).join('')}</ul></nav></details>`;
 /** The docs of a game, with folders that open where you are */
 function gameMenu(g, url) {
     const own = docs.filter(d => d.game === g && d.path), isIndex = d => /(^|\/)(README|index)\.md$/i.test(d.path);
@@ -123,7 +137,7 @@ function gameMenu(g, url) {
         const folders = [...new Set(here.map(d => d.path.slice(prefix.length)).filter(p => p.includes('/')).map(p => p.split('/')[0]))];
         return `<ul>${direct.sort((a, b) => isIndex(b) - isIndex(a)).map(d => item(isIndex(d) ? { ...d, label: 'Overview' } : d, url)).join('')}${folders.map(f => `<li><details${url.startsWith(`/games/${g.id}/docs/${prefix}${f}/`.toLowerCase()) ? ' open' : ''}><summary>${esc(f.replaceAll('-', ' ').replaceAll('_', ' '))}</summary>${level(`${prefix}${f}/`)}</details></li>`).join('')}</ul>`;
     };
-    return `<details class="docnav" open><summary>${esc(g.title)} docs menu</summary>${searchForm('Game docs')}<nav aria-label="${esc(g.title)} documentation"><ul>${item({ url: `/games/${g.id}/`, label: 'About the map' }, url)}${g.regions.map(r => item({ url: `/games/${g.id}/map/${r.key}/`, label: `ROM contents, ${r.name}` }, url)).join('')}</ul>${own.length ? `<h2>Docs</h2>${level('')}` : ''}</nav></details>`;
+    return `<details class="docnav" open><summary>${esc(g.title)} docs menu</summary>${searchForm('Game docs')}<nav class="gl-list" aria-label="${esc(g.title)} documentation"><ul>${item({ url: `/games/${g.id}/`, label: 'About the map' }, url)}${g.regions.map(r => item({ url: `/games/${g.id}/map/${r.key}/`, label: `ROM contents, ${r.name}` }, url)).join('')}</ul>${own.length ? `<h2>Docs</h2>${level('')}` : ''}</nav></details>`;
 }
 const toc = headings => { const h = headings.filter(h => h.level === 2 && h.title); return h.length > 3 ? `<details class="toc" data-pagefind-ignore><summary>On this page</summary><ul>${h.map(x => `<li><a href="#${encodeURIComponent(x.id)}">${esc(x.title)}</a></li>`).join('')}</ul></details>` : ''; };
 function docPage(url, { title, menu, trail, from = '', headings = [], html, section, description }) {
@@ -177,31 +191,28 @@ docPage('/docs/whitepapers/', {
 });
 page('/docs/', {
     title: 'Documentation', section: 'Docs', description: 'Guides for extracting, changing and mapping SNES games with GaiaLabs, the reference of the kit, and the engine docs of each game.',
-    body: `<div class="wrap page"><h1>Documentation</h1>${searchForm('')}<div class="cols">
-<div><h2><a href="/docs/getting-started/">Getting started</a></h2><p>Play a retranslation, or take a game apart on your computer.</p></div>
-<div><h2><a href="/docs/mapping/">ROM mapping guide</a></h2><p>From an unknown ROM to a complete map that rebuilds byte for byte.</p></div>
-<div><h2><a href="/docs/kit/">Kit and packages</a></h2><p>What <code>@gaialabs/core</code> and <code>@gaialabs/analysis</code> do, and what they export.</p></div>
-<div><h2><a href="/docs/kit/patch-development/">Patch development</a></h2><p>Write assembly that changes a game.</p></div>
-<div><h2><a href="/docs/format/">Files of a game folder</a></h2><p>How a game is stored as data. The format is still a draft.</p></div>
-<div><h2><a href="/docs/whitepapers/">Whitepapers and engine docs</a></h2><p>How the games work inside, one by one.</p></div></div></div>`,
+    body: `<div class="wrap page"><h1>Documentation</h1>${searchForm('')}${cards([
+    ['/docs/getting-started/', 'Getting started', 'Play a retranslation, or take a game apart on your computer.'],
+    ['/docs/mapping/', 'ROM mapping guide', 'From an unknown ROM to a complete map that rebuilds byte for byte.'],
+    ['/docs/kit/', 'Kit and packages', 'What <code>@gaialabs/core</code> and <code>@gaialabs/analysis</code> do, and what they export.'],
+    ['/docs/kit/patch-development/', 'Patch development', 'Write assembly that changes a game.'],
+    ['/docs/format/', 'Files of a game folder', 'How a game is stored as data. The format is still a draft.'],
+    ['/docs/whitepapers/', 'Whitepapers and engine docs', 'How the games work inside, one by one.'],
+].map(c => linkCard(...c, { level: 2 })))}</div>`,
 });
 
 // ---- Games ----
 const npm = Object.fromEntries(await Promise.all([...games.map(g => g.pkg.name), '@gaialabs/core', '@gaialabs/analysis'].map(async n => [n, await npmVersion(n)])));
-const TEST = { report: ['ok', 'byte-exact'], readme: ['ok', 'byte-exact'], unfinished: ['open', 'unfinished'], unknown: ['', 'not stated'] };
-const tag = r => `<span class="tag ${TEST[r.test][0]}">${r.name}: ${TEST[r.test][1]}</span>`;
-const cards = level => `<ul class="cards">${games.map(g => `<li><a href="/games/${g.id}/">${mapSvg(g.regions[0].map)}<h${level}>${esc(g.title)}</h${level}></a><p>${g.regions.map(tag).join(' ')}</p></li>`).join('')}</ul>`;
 const exact = 'Byte-exact means that the map rebuilds the original ROM without a single changed byte.';
 const mib = n => `${n / 1048576} MiB`, hex = n => n.toString(16).toUpperCase().padStart(6, '0');
-page('/games/', { title: 'Games', section: 'Games', description: `Maps of ${games.length} SNES games: ${games.map(g => g.title).join(', ')}.`, body: `<div class="wrap page"><h1>Games</h1><p class="lead">Every cover is the game’s own map: one column for each 64 KiB of the ROM, coloured by what is stored there. The more colour, the more is mapped. ${exact}</p>${legend}${cards(2)}<p class="note">No ROMs are provided. The games belong to their rights holders, and GaiaLabs is not affiliated with them.</p></div>` });
+page('/games/', { title: 'Games', section: 'Games', description: `Maps of ${games.length} SNES games: ${games.map(g => g.title).join(', ')}.`, body: `<div class="wrap page"><h1>Games</h1><p class="lead">Every cover is the game’s own map: one column for each 64 KiB of the ROM, coloured by what is stored there. The more colour, the more is mapped. ${exact}</p>${legend}${games.map(g => game(g, { text: `<p>${mib(g.regions[0].map.size)}, ${num(g.regions[0].map.labels)} named labels${g.docs.length ? ` and ${num(g.docs.length)} ${g.docs.length === 1 ? 'page' : 'pages'} of notes` : ''}.</p>` })).join('')}${box('Note', '<p>No ROMs are provided. The games belong to their rights holders, and GaiaLabs is not affiliated with them.</p>')}</div>` });
 
 for (const g of games) {
     const main = g.regions[0], url = `/games/${g.id}/`, version = npm[g.pkg.name], related = projects.filter(p => p.games?.includes(g.id));
     const testText = r => ({ report: `Passes, in the release report of ${g.report?.date} (gaia-core ${g.report?.core.version})`, readme: 'Passes, as stated in gaia-games. There is no release report for this version yet', unfinished: 'Unfinished: it does not pass yet', unknown: 'Not stated' })[r.test];
     page(url, {
         title: g.title, section: 'Games', description: `Map of ${g.regions.map(r => r.title).join(' and ')} for GaiaLabs: regions, state, version and documentation.`,
-        body: `<div class="wrap page">${crumbs([['/games/', 'Games']])}<h1>${esc(g.title)}</h1>
-<div class="lead">${g.state ? inline(g.state, join(g.dir, 'README.md')) : ''}</div>${mapSvg(main.map, `Map of the ${main.title} ROM: ${main.map.size / 65536} banks, coloured by what they hold. The table below has the numbers.`)}
+        body: `<div class="wrap page">${crumbs([['/games/', 'Games']])}${game(g, { head: true, text: g.state ? inline(g.state, join(g.dir, 'README.md')) : '', label: `Map of the ${main.title} ROM: ${main.map.size / 65536} banks, coloured by what they hold. The table below has the numbers.` })}
 ${table(['Kind', '#Bytes', '#Share'], [...KINDS.keys()].slice(1).concat(0).map(k => [`<i class="k-${KINDS[k][0]}"></i>${KINDS[k][1]}`, num(main.map.totals[k]), `${(100 * main.map.totals[k] / main.map.size).toFixed(1)}%`]), `What ${esc(main.title)} holds, counted from the map`)}
 <h2 id="regions">Regions</h2>${table(['ROM', 'Byte-exact test', '#Size', '#Assembly files', '#Assets', '#Labels', 'SHA-1 of the ROM'], g.regions.map(r => [`<a href="/games/${g.id}/map/${r.key}/">${esc(r.title)}</a>`, testText(r), mib(r.map.size), num(r.map.blocks.reduce((n, x) => n + x.items.length, 0)), num(r.map.files.reduce((n, x) => n + x.items.length, 0)), num(r.map.labels), `<code>${r.sha1}</code>`]))}
 ${g.regions.filter(r => r.extends).map(r => `<p>${esc(r.title)} builds on the ${g.regions.find(o => o.key === r.extends).name} map: it shares settings and record layouts with it. The table counts only what is mapped for each ROM itself.</p>`).join('')}
@@ -211,7 +222,7 @@ ${g.about ? inline(g.about, join(g.dir, 'README.md')) : ''}
 ${version === g.version ? `<pre><code>npm install ${esc(g.pkg.name)}</code></pre>` : ''}<p><a href="${sources.games.url}/tree/main/games/${g.id}">Open the folder on GitHub</a></p>
 ${related.length ? `<h2 id="related">Mods and tools</h2><ul>${related.map(p => `<li><a href="/projects/${p.kind === 'retranslation' ? `${p.id}/` : `#${p.id}`}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`).join('')}</ul>` : ''}
 ${g.credits.length ? `<h2 id="credits">Credits</h2><ul>${g.credits.map(c => `<li>${external(c.url, esc(c.name))}: ${esc(c.role.replace('see NOTICE.md', 'see the notice'))}</li>`).join('')}</ul>` : ''}
-<p class="note">No ROM is provided. ${esc(g.regions.map(r => r.title.replace(/ \(.*/, '')).filter((t, i, a) => a.indexOf(t) === i).join(' and '))} and everything in the game belong to the rights holders. GaiaLabs is a fan project and not affiliated with them. <a href="/games/${g.id}/notice/">Notice and licenses</a></p></div>`,
+${box('Note', `<p>No ROM is provided. ${esc(g.regions.map(r => r.title.replace(/ \(.*/, '')).filter((t, i, a) => a.indexOf(t) === i).join(' and '))} and everything in the game belong to the rights holders. GaiaLabs is a fan project and not affiliated with them. <a href="/games/${g.id}/notice/">Notice and licenses</a></p>`)}</div>`,
     });
     for (const r of g.regions) {
         const own = `/games/${g.id}/map/${r.key}/`, kind = k => `<i class="k-${KINDS[k][0]}"></i>${k ? KINDS[k][1] : 'Not mapped, or filler'}`;
@@ -231,7 +242,7 @@ for (const p of projects.filter(p => p.kind === 'retranslation')) {
     const assets = release?.assets?.filter(a => /\.(bps|ips|zip)$/.test(a.name)) ?? [];
     page(`/projects/${p.id}/`, {
         title: p.title, section: 'Projects', description: p.summary,
-        body: `<article class="wrap page">${crumbs([['/projects/', 'Projects']])}<h1>${esc(p.title)}</h1><p class="lead">${esc(p.summary)}</p><p><span class="tag">${esc(p.status)}</span></p><p><a class="btn" href="${p.link.href}">${esc(p.link.text)}</a></p>${p.body.map(inline).join('')}
+        body: `<article class="wrap page">${crumbs([['/projects/', 'Projects']])}<h1>${esc(p.title)}</h1><p class="lead">${esc(p.summary)}</p><p>${tag(esc(p.status), p.tone)}</p><p class="gl-actions">${button(esc(p.link.text), '', p.link.href)}${button('Source code', 'quiet', `https://github.com/${p.repo}`)}</p>${p.body.map(inline).join('')}
 <h2 id="rom">The ROM you need</h2><p>${esc(games.flatMap(g => g.regions).find(r => r.sha1 === p.sha1)?.title ?? '')}, SHA-1 <code>${p.sha1}</code>. It is not provided here.</p>
 ${options ? `<h2 id="generator">In the ROM generator</h2><p>Version ${esc(options.name)}. Its notes:</p><ul>${(options.notes ?? []).map(n => `<li>${esc(n)}</li>`).join('')}</ul><details><summary>All options</summary>${table(['Section', 'Option', 'Choices'], options.modules.flatMap(s => s.groups.map(g => [clean(s.name), clean(g.name ?? s.name), g.options.map(o => esc(o.name) + (o.default && g.options.length > 1 ? ' (default)' : '')).join(', ')])))}</details>` : ''}
 <h2 id="downloads">Ready-made patches</h2>${assets.length ? `<p>${external(release.html_url, esc(release.name || release.tag_name))}, released on ${release.published_at.slice(0, 10)}. Apply a patch to your ROM with a patcher such as <a href="https://www.marcrobledo.com/RomPatcher.js/">RomPatcher.js</a>, which runs in the browser.${options && !release.name.includes(options.name) ? ' The ROM generator is newer.' : ''}</p>${table(['File', '#Size'], assets.map(a => [external(a.browser_download_url, esc(a.name)), `${num(Math.round(a.size / 1024))} KB`]))}` : release === undefined && !p.credits.length ? '<p>There are none yet. Use the ROM generator.</p>' : `<p>See the <a href="https://github.com/${p.repo}/releases">releases on GitHub</a>.</p>`}
@@ -239,37 +250,51 @@ ${p.credits.length ? `<h2 id="credits">Credits</h2><ul>${p.credits.map(c => `<li
     });
 }
 const mesen = projects.find(p => p.release), mesenRelease = mesen && await latestRelease(mesen.repo);
-const entry = p => `<div id="${p.id}"><h3>${p.kind === 'retranslation' ? `<a href="/projects/${p.id}/">${esc(p.title)}</a>` : esc(p.title)}</h3><p><span class="tag${p.kind === 'planned' ? ' open' : ''}">${esc(p.status)}</span></p><p>${esc(p.summary)}</p>${p === mesen && mesenRelease ? `<p>Latest: ${external(mesenRelease.html_url, esc(mesenRelease.tag_name))}, ${mesenRelease.published_at.slice(0, 10)}</p>` : ''}<p>${[p.link && `<a href="${p.link.href}">${esc(p.link.text)}</a>`, repoLink(p)].filter(Boolean).join(' · ')}</p></div>`;
+const projectCard = (p, anchor = true) => {
+    const own = p.kind === 'retranslation' && `/projects/${p.id}/`, picture = p.icon ? icon(...p.icon) : mapSvg(games.find(g => g.id === p.games[0]).regions[0].map);
+    const buttons = [p.link && button(esc(p.link.text), own ? 'small' : 'sea small', p.link.href), own && button('About it', 'quiet small', own), !own && p.repo && button('Source code', 'quiet small', `https://github.com/${p.repo}`)].filter(Boolean).join('');
+    return `<div class="gl-card"${anchor ? ` id="${p.id}"` : ''}>${picture}<h3>${esc(p.title)}</h3>${tag(esc(p.status), p.tone)}<p>${esc(p.summary)}</p>${p === mesen && mesenRelease ? `<p>Latest: ${external(mesenRelease.html_url, esc(mesenRelease.tag_name))}, ${mesenRelease.published_at.slice(0, 10)}</p>` : ''}${buttons && `<p class="gl-actions">${buttons}</p>`}</div>`;
+};
+const projectCards = kind => cards(projects.filter(p => p.kind === kind).map(p => projectCard(p)), kind === 'retranslation' ? '24rem' : '');
 page('/projects/', {
     title: 'Projects', section: 'Projects', description: 'Retranslations, tools and planned work of GaiaLabs.',
-    body: `<div class="wrap page"><h1>Projects</h1><h2 id="retranslations">Retranslations</h2><div class="cols">${projects.filter(p => p.kind === 'retranslation').map(entry).join('')}</div><h2 id="tools">Tools</h2><div class="cols">${projects.filter(p => p.kind === 'tool').map(entry).join('')}</div>
+    body: `<div class="wrap page"><h1>Projects</h1><h2 id="retranslations">Retranslations</h2>${projectCards('retranslation')}<h2 id="tools">Tools</h2>${projectCards('tool')}
 <h3>On npm</h3>${table(['Package', 'Version'], ['@gaialabs/core', '@gaialabs/analysis'].map(n => [external(`https://www.npmjs.com/package/${n}`, `<code>${n}</code>`), esc(npm[n] ?? 'Unknown')]))}
-<h2 id="planned">Planned</h2><p>These do not exist yet.</p><div class="cols">${projects.filter(p => p.kind === 'planned').map(entry).join('')}</div></div>`,
+<h2 id="planned">Planned</h2><p>These do not exist yet.</p>${projectCards('planned')}</div>`,
 });
 
 // ---- Home, search, 404 ----
 const cover = games.find(g => g.id === 'iog') ?? games[0];
 page('/', {
     title: site.name, section: 'About',
-    body: `<section class="hero" aria-labelledby="top"><div class="wrap"><h1 id="top">Take a SNES game apart.<br> Put it back together.</h1>
+    body: `<section class="landing gl-deep" aria-labelledby="top"><div class="wrap"><div><h1 id="top">Take a SNES game apart.<br> Put it back together.</h1>
 <p>GaiaLabs makes open-source tools that turn your own ROM into readable assembly, text and graphics, and build a working ROM from them again.</p>
-<p><a class="btn" href="/games/">Browse the games</a> <a class="btn quiet" href="/docs/getting-started/">Get started</a></p></div>
-${mapSvg(cover.regions[0].map, `Map of the ${cover.title} ROM: every column is a bank of 64 KiB, coloured by what it holds`)}
+<p class="gl-actions">${button('Browse the games', '', '/games/')}${button('Get started', 'quiet', '/docs/getting-started/')}</p></div>${pile(games.filter(g => g !== cover).slice(0, 3))}</div>
+${mapSvg(cover.regions[0].map, `Map of the ${cover.title} ROM: every column is a bank of 64 KiB, coloured by what it holds`, { byBank: true })}
 <div class="wrap">${legend}<p class="fine">This is ${esc(cover.title)}: one column for each 64 KiB bank, drawn from its map in gaia-games.</p></div></section>
-<section class="wrap band"><h2>Games</h2><p>Every cover is the game’s own map. The more colour, the more of the ROM is mapped. ${exact}</p>${cards(3)}</section>
-<section class="wrap band"><h2>What you can do</h2><dl class="cols">
-<div><dt><a href="/projects/illusion-of-gaia-retranslated/">Play a retranslation</a></dt><dd>Build Illusion of Gaia: Retranslated in your browser from your own ROM, or try the early preview of <a href="/projects/robotrek-retranslated/">Robotrek: Retranslated</a>.</dd></div>
-<div><dt><a href="https://translate.gaia.studio/">Translate</a></dt><dd>Suggest wording, vote and discuss, line by line, on Gaia Translate.</dd></div>
-<div><dt><a href="/docs/kit/patch-development/">Change a game</a></dt><dd>Extract it, edit its assembly, text or graphics, and rebuild it.</dd></div>
-<div><dt><a href="/docs/mapping/">Map a ROM</a></dt><dd>Follow the guide, and prove your map with a byte-exact rebuild.</dd></div></dl></section>
-<section class="wrap band"><h2>Current projects</h2><div class="cols">${projects.filter(p => ['retranslation', 'tool'].includes(p.kind) && p.link && p.id !== 'gaia-games').map(entry).join('').replaceAll(/<div id="[^"]+">/g, '<div>')}</div><p><a href="/projects/">All projects, and what is planned</a></p></section>
-<section class="wrap band"><h2>Join in</h2><p>Questions, ideas and bug reports are welcome on <a href="${site.links.discord}">Discord</a>. You can <a href="/contribute/">contribute</a> without writing code, or <a href="/support/">support the work</a>.</p></section>`,
+<section class="wrap band"><h2>What you can do</h2>${cards([
+    ['/projects/illusion-of-gaia-retranslated/', 'Play', 'Build Illusion of Gaia: Retranslated in your browser, from your own ROM.', { picture: icon('play', 'gfx') }],
+    ['https://translate.gaia.studio/', 'Translate', 'Suggest wording, vote and discuss, line by line, on Gaia Translate.', { picture: icon('speech', 'sound') }],
+    ['/docs/kit/patch-development/', 'Change a game', 'Extract it, edit its assembly, text or graphics, and rebuild it.', { picture: icon('pencil', 'text') }],
+    ['/docs/mapping/', 'Map a ROM', 'Follow the guide, and prove your map with a byte-exact rebuild.', { picture: icon('flag', 'code') }],
+].map(c => linkCard(...c)), '15rem')}</section>
+<section class="wrap"><h2>Games</h2><p>Every cover is the game’s own map. The more colour, the more of the ROM is mapped. ${exact}</p>${covers(games)}</section>
+<section class="wrap"><h2>Projects</h2>${cards(projects.filter(p => p.link && p.id !== 'gaia-games').map(p => projectCard(p, false)))}<p class="gl-actions">${button('All projects, and what is planned', 'quiet', '/projects/')}</p></section>
+<section class="wrap band gold"><h2>Join in</h2><p>Questions, ideas and bug reports are welcome, and you can help without writing code.</p><p class="gl-actions">${button('Join the Discord', 'paper', site.links.discord)}${button('Contribute', 'paper', '/contribute/')}${button('Support the work', 'paper', '/support/')}</p></section>`,
 });
 page('/search/', {
     title: 'Search', index: false, scripts: '\n<script src="/search.js" type="module"></script>',
-    body: `<div class="wrap page"><h1>Search</h1><form id="search" class="find" role="search"><label>Words<input type="search" name="q" autocomplete="off" size="30"></label><label>Where<select name="section"><option value="">Everywhere</option>${['Docs', 'Game docs', 'Games', 'Projects', 'About'].map(s => `<option>${s}</option>`).join('')}</select></label><button class="btn">Search</button></form><noscript><p>The search needs JavaScript. The <a href="/docs/">documentation</a> and <a href="/games/">games</a> pages list everything.</p></noscript><p id="status" role="status"></p><ol id="results"></ol><button id="more" class="btn" hidden>Show more</button></div>`,
+    body: `<div class="wrap page"><h1>Search</h1><form id="search" class="find" role="search"><label>Words<input type="search" name="q" autocomplete="off" size="30"></label><label>Where<select name="section"><option value="">Everywhere</option>${['Docs', 'Game docs', 'Games', 'Projects', 'About'].map(s => `<option>${s}</option>`).join('')}</select></label>${button('Search', 'small')}</form><noscript><p>The search needs JavaScript. The <a href="/docs/">documentation</a> and <a href="/games/">games</a> pages list everything.</p></noscript><p id="status" role="status"></p><ol id="results"></ol><button id="more" class="gl-button paper" hidden>Show more</button></div>`,
 });
-page('/404.html', { title: 'Page not found', index: false, body: '<div class="wrap page"><h1>Page not found</h1><p>There is nothing at this address. Try the <a href="/search/">search</a>, the <a href="/games/">games</a> or the <a href="/docs/">documentation</a>.</p></div>' });
+page('/404.html', { title: 'Page not found', index: false, body: `<div class="wrap page"><h1>Page not found</h1>${box('Where to?', `<p>There is nothing at this address.</p>${choices([['/search/', 'Search'], ['/games/', 'Games'], ['/docs/', 'Documentation']], 'Ways out')}`, 'game')}</div>` });
+
+if (OLD_GUIDES) {
+    const oldPage = (url, options) => page(url, { ...options, old: true });
+    styleGuide({ page: oldPage, games, cover });
+    styleGuide2({ page: oldPage, games, cover, nav: NAV, dist });
+}
+console.log(OLD_GUIDES ? 'With the two old style guides: /style-guide/ and /style-guide-2/' : 'Without the two old style guides');
+design({ page, games, cover });
 
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${written.filter(p => p.index).map(p => `<url><loc>${esc(site.url + encodeURI(p.url))}</loc></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
