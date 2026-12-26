@@ -1,6 +1,6 @@
 // Cuts the heavier and wider faces of GaiaLabs Cut Mono from the outlines of the Regular face:
 //   node scripts/cut-mono.mjs path/to/GaiaLabsCutMono-Regular.ttf
-// Writes static/fonts/GaiaLabsCutMono-<Face>.woff2, and scripts/lib/wordmark.json with the word "GaiaLabs" in each face, for the logo.
+// Writes static-guides/fonts/GaiaLabsCutMono-<Face>.woff2, and scripts/lib/wordmark.json with the word "GaiaLabs" in each face, for the logo.
 // Every outline is made of straight lines, so a face is two steps: stretch the parts between the stems, then move every edge outward.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -185,7 +185,7 @@ for (const [face, options] of Object.entries(FACES)) {
         font.maxp.writeUInt16BE(glyphs.length, 4); font.maxp.writeUInt16BE(Math.max(...glyphs.map(g => g.flat().length)), 6); font.maxp.writeUInt16BE(Math.max(...glyphs.map(g => g.length)), 8);
         font.post = Buffer.from(font.post.subarray(0, 32)); font.post.writeUInt32BE(0x00030000, 0);   // without glyph names
     }
-    if (face !== 'Regular') writeFileSync(join(root, `static/fonts/GaiaLabsCutMono-${face}.woff2`), woff2(font));
+    if (face !== 'Regular') writeFileSync(join(root, `static-guides/fonts/GaiaLabsCutMono-${face}.woff2`), woff2(font));
     if (face !== 'Code') words[face.toLowerCase()] = { width: options.advance * 8, d: [...'GaiaLabs'].flatMap((char, i) => glyphs[glyphOf(char)].map(c => `M${c.map(([x, y]) => `${x + i * options.advance} ${-y}`).join('L')}Z`)).join('') };
     const g = extent(glyphs[glyphOf('H')]);
     console.log(`${face}: H is ${g[1] - g[0]} wide in a cell of ${options.advance}, gap ${options.advance - g[1] + g[0]}`);

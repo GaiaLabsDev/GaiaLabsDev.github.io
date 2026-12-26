@@ -9,6 +9,7 @@ import { KINDS, legend, mapSvg, readGames } from './lib/games.mjs';
 import { cards, covers, game, icon, linkCard, pile } from './lib/hub.mjs';
 import { createRenderer, withoutQuotes } from './lib/markdown.mjs';
 import { latestRelease, manifest, npmVersion } from './lib/remote.mjs';
+import { OLD_GUIDES } from './lib/options.mjs';
 import { styleGuide } from './lib/styleguide.mjs';
 import { styleGuide2 } from './lib/styleguide2.mjs';
 import { esc, external, json, num, read, table, walk } from './lib/util.mjs';
@@ -23,7 +24,8 @@ const kitDir = join(sources.kit.dir, 'packages'), coreDocs = join(kitDir, 'core/
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 cpSync(join(root, 'static'), dist, { recursive: true });
-buildTheme(join(dist, 'theme'));
+if (OLD_GUIDES) cpSync(join(root, 'static-guides'), dist, { recursive: true });
+buildTheme(join(dist, 'theme'), dist);
 
 // ---- Which source file becomes which page ----
 const pages = new Map(), docs = [];
@@ -286,9 +288,12 @@ page('/search/', {
 });
 page('/404.html', { title: 'Page not found', index: false, body: `<div class="wrap page"><h1>Page not found</h1>${box('Where to?', `<p>There is nothing at this address.</p>${choices([['/search/', 'Search'], ['/games/', 'Games'], ['/docs/', 'Documentation']], 'Ways out')}`, 'game')}</div>` });
 
-const oldPage = (url, options) => page(url, { ...options, old: true });
-styleGuide({ page: oldPage, games, cover });
-styleGuide2({ page: oldPage, games, cover, nav: NAV, dist });
+if (OLD_GUIDES) {
+    const oldPage = (url, options) => page(url, { ...options, old: true });
+    styleGuide({ page: oldPage, games, cover });
+    styleGuide2({ page: oldPage, games, cover, nav: NAV, dist });
+}
+console.log(OLD_GUIDES ? 'With the two old style guides: /style-guide/ and /style-guide-2/' : 'Without the two old style guides');
 design({ page, games, cover });
 
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${written.filter(p => p.index).map(p => `<url><loc>${esc(site.url + encodeURI(p.url))}</loc></url>`).join('\n')}\n</urlset>\n`);

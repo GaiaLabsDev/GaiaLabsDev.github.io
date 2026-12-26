@@ -2,6 +2,7 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { icons } from './icons.mjs';
 import { early } from './parts.mjs';
 import { contrast, DEEP, FIXED, FIXED_PAIRS, LOGO, PAIRS, THEMES } from './tokens.mjs';
 
@@ -24,15 +25,17 @@ ${block('.gl-deep', { colours: DEEP, scheme: 'dark' })}
 /** For Tailwind 4: bg-gl-raised, text-gl-ink, font-gl-head ... */
 const tailwind = () => `/* Made by theme/build.mjs. Import after tokens.css and fonts.css */\n@theme inline{${Object.keys({ ...FIXED, ...THEMES.harbor.colours }).map(k => `--color-gl-${k}:var(--gl-${k})`).join(';')};--font-gl-head:var(--gl-head);--font-gl-label:var(--gl-label);--font-gl-copy:var(--gl-copy);--font-gl-code:var(--gl-code)}\n`;
 
-const { earth, small, word } = JSON.parse(read('logo.json')), path = (fill, d) => `<path fill="${fill}" d="${d}"/>`;
-const planet = d => ['pin', 'chip', 'sea', 'land'].map((name, i) => path(LOGO[name], d[i])).join('');
+const { earth, small, tiny, word } = JSON.parse(read('logo.json')), path = (fill, d) => `<path fill="${fill}" d="${d}"/>`;
+const layers = d => ['pin', 'chip', 'sea', 'land'].map((name, i) => [LOGO[name], d[i]]), planet = d => layers(d).map(l => path(...l)).join('');
 const svg = (box, html) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${html}</svg>\n`;
 const logo = on => svg('-4 -4 749 136', `${planet(earth)}<g transform="translate(146.7 107) scale(.1194)">${[46, 23].map(o => `<g transform="translate(${o} ${o})">${path(LOGO[on].shade, word)}</g>`).join('')}${path(LOGO[on].word, word)}</g>`);
 /** logo.svg is for dark areas, such as the top bar; mark.svg is the Earth chip; icon.svg the same with simpler shapes, for small sizes */
 const PICTURES = { 'logo.svg': logo('dark'), 'logo-on-light.svg': logo('light'), 'mark.svg': svg('-3 0 134 128', planet(earth)), 'icon.svg': svg('0 0 128 128', planet(small)) };
 
-export function buildTheme(out) {
-    mkdirSync(out, { recursive: true });
+/** @param root where the icons go: browsers look for favicon.ico at the root of a site */
+export function buildTheme(out, root = join(out, 'icons')) {
+    for (const dir of [out, root]) mkdirSync(dir, { recursive: true });
+    for (const [name, data] of Object.entries(icons(layers(tiny), layers(small), layers(earth), FIXED.navy))) writeFileSync(join(root, name), data);
     const parts = { 'fonts.css': read('fonts.css'), 'tokens.css': tokensCss(), 'base.css': read('base.css'), 'parts.css': read('parts.css') };
     for (const [name, text] of Object.entries({ ...parts, 'theme.css': Object.values(parts).join('\n'), ...PICTURES, 'tailwind.css': tailwind(), 'early.js': early + '\n', 'theme.js': read('theme.js') })) writeFileSync(join(out, name), text);
     cpSync(join(here, 'fonts'), join(out, 'fonts'), { recursive: true });

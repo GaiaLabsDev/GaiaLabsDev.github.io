@@ -25,14 +25,15 @@ GAIA_GAMES=../gaia-games GAIA_KIT=../gaia-kit npm run build
 |---|---|
 | `content/` | The pages that are written for this site, the project list, and the links and address of the site (`site.json`) |
 | `theme/` | The look that all GaiaLabs sites can share, with [its own README](theme/README.md) |
-| `static/` | `hub.css` (layout of this site), scripts and icons, copied as they are |
+| `static/` | `hub.css` (layout of this site) and scripts, copied as they are |
+| `static-guides/` | Files of the two old style guides, only in local builds |
 | `scripts/` | The build: `build.mjs` makes the pages, `lib/` reads the sources |
 
 ## Style guide
 
 `/design/` is the style guide: what the look is, when to use which part, and how another site takes it over. It is made by `scripts/lib/design.mjs`. The shared parts are in `theme/parts.mjs`, those of this site in `scripts/lib/hub.mjs`.
 
-The two guides below were for choosing the look. They keep the old `static/site.css`, and no page uses their parts.
+The two guides below were for choosing the look. They keep the old `site.css`, and no page uses their parts. They are part of local builds only: GitHub builds without them, and `npm run check` fails there if one of their files is in the site. `OLD_GUIDES=0 npm run build` gives the site as it is published, `OLD_GUIDES=1` forces them in. Everything that only they need is in `static-guides/`.
 
 ### Style guide 1
 
@@ -41,8 +42,8 @@ The two guides below were for choosing the look. They keep the old `static/site.
 | File | What it holds |
 |---|---|
 | `scripts/lib/components.mjs` | The parts as functions that return HTML: `hero`, `button`, `link`, `tag`, `divider`, `gameCards`, `siteHeader`, `logo`, and the list of themes |
-| `static/components.css`, `static/components.js` | Their styles, the colour themes, and the arrow keys of the menus |
-| `scripts/lib/styleguide.mjs`, `static/style-guide.css` | The guide itself |
+| `static-guides/components.css`, `static-guides/components.js` | Their styles, the colour themes, and the arrow keys of the menus |
+| `scripts/lib/styleguide.mjs`, `static-guides/style-guide.css` | The guide itself |
 
 ### Style guide 2
 
@@ -52,10 +53,10 @@ The two guides below were for choosing the look. They keep the old `static/site.
 |---|---|
 | `scripts/lib/parts2.mjs` | The parts, and `PICKS`: every choice with its name and note, and which one is the default |
 | `scripts/cut-mono.mjs` | Cuts the Wide, Bold, Bold Wide and Code faces of Cut Mono from the Regular TTF, and the word of the logo in each face (`scripts/lib/wordmark.json`). Run it again only to change a face |
-| `static/parts2.css`, `static/parts2.js` | Their styles, themes and logo colours, and the picks |
-| `scripts/lib/styleguide2.mjs`, `static/style-guide-2.css` | The guide and its sample pages |
+| `static-guides/parts2.css`, `static-guides/parts2.js` | Their styles, themes and logo colours, and the picks |
+| `scripts/lib/styleguide2.mjs`, `static-guides/style-guide-2.css` | The guide and its sample pages |
 
-A pick is an attribute of `<html>`, such as `data-theme="harbor"`. The text fonts load from Google Fonts for the comparison only; put the chosen one into `static/fonts` before a page of the site uses it. Consolas comes with Windows and may not be served, so JetBrains Mono goes into `static/fonts` too, for other computers, with `size-adjust: 91.6%` to give it the cell width of Consolas.
+A pick is an attribute of `<html>`, such as `data-theme="harbor"`. The text fonts load from Google Fonts for the comparison only; put the chosen one into `static-guides/fonts` before a page of the site uses it. Consolas comes with Windows and may not be served, so JetBrains Mono goes into `static-guides/fonts` too, for other computers, with `size-adjust: 91.6%` to give it the cell width of Consolas.
 
 ## Rules
 
@@ -80,4 +81,4 @@ GaiaLabs is free. If you would like to help it along: [GitHub Sponsors](https://
 
 ## License
 
-The code and pages of this site are under the [MIT License](LICENSE). The GaiaLabs Cut Mono fonts in `static/fonts/` are under the [SIL Open Font License 1.1](static/fonts/OFL.txt), with the reserved font name "GaiaLabs". The documentation it shows comes from other repositories and keeps their licenses.
+The code and pages of this site are under the [MIT License](LICENSE). The fonts in `theme/fonts/` and `static-guides/fonts/` are under the SIL Open Font License 1.1, whose texts are beside them; "GaiaLabs" is a reserved font name. The documentation it shows comes from other repositories and keeps their licenses.

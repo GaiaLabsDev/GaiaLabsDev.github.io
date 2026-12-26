@@ -1,5 +1,5 @@
 // The parts of the site, as functions that return HTML. The style guide (/style-guide/) shows every one of them.
-// A part with several looks takes `variant`. Its styles are in static/components.css, its small scripts in static/components.js.
+// A part with several looks takes `variant`. Its styles are in static-guides/components.css, its small scripts in static-guides/components.js.
 import { legend, mapSvg } from './games.mjs';
 import { esc } from './util.mjs';
 

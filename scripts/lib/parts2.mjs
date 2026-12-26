@@ -1,10 +1,10 @@
-// The parts of the second style guide (/style-guide-2/), as functions that return HTML. Styles: static/parts2.css, scripts: static/parts2.js.
+// The parts of the second style guide (/style-guide-2/), as functions that return HTML. Styles: static-guides/parts2.css, scripts: static-guides/parts2.js.
 // They stand alone: components.mjs and the first style guide do not use them, and no page of the site does yet.
 import { join } from 'node:path';
 import { mapSvg } from './games.mjs';
 import { esc, read } from './util.mjs';
 
-const shapes = file => [...read(join(import.meta.dirname, '../../static', file)).matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
+const shapes = file => [...read(join(import.meta.dirname, '../../static-guides', file)).matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
 const [pins, chip, sea, land] = shapes('logo-for-light.svg'), small = shapes('favicon.svg');
 const path = (name, d, more = '') => `<path style="fill:var(--${name})${more}" d="${d}"/>`;
 const body = d => path('l-chip', d, ';stroke:var(--l-edge,transparent);stroke-width:var(--l-edge-width,3)');

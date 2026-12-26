@@ -13,6 +13,7 @@ This is a draft. It lives in the repository of the main site until a second site
 | `theme.js` | Theme choice, map cursor, arrow keys in game menus |
 | `parts.mjs` | The parts as functions that return HTML, for builds in JavaScript |
 | `build.mjs` | `node build.mjs out` writes everything a site needs. It stops if a pair of colours is hard to read |
+| `icons.mjs` | Draws `favicon.ico` and the PNG icons from `logo.json` and the logo colours, at each build |
 | `examples/gaia-translate.css` | A trial: Gaia Translate with these colours, without a change to its components |
 
 ## Use it
