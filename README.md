@@ -50,4 +50,4 @@ GaiaLabs is free. If you would like to help it along: [GitHub Sponsors](https://
 
 ## License
 
-The code and pages of this site are under the [MIT License](LICENSE). The documentation it shows comes from other repositories and keeps their licenses.
+The code and pages of this site are under the [MIT License](LICENSE). The GaiaLabs Cut Mono fonts in `static/fonts/` are under the [SIL Open Font License 1.1](static/fonts/OFL.txt), with the reserved font name "GaiaLabs". The documentation it shows comes from other repositories and keeps their licenses.

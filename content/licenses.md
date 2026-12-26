@@ -9,6 +9,7 @@
 | Shared patches in gaia-games | MIT No Attribution |
 | Retranslations, Gaia Translate, map editor, sprite viewer | GNU GPL, version 3 or later |
 | GaiaMesen, a fork of Mesen Community Edition | GNU GPL, version 3 |
+| GaiaLabs Cut Mono, the font of the headings | [SIL Open Font License 1.1](/fonts/OFL.txt), reserved font name "GaiaLabs" |
 
 These licenses cover only the work of GaiaLabs and its contributors. The games, with their code, text, graphics, music, names and trademarks, belong to their respective rights holders, and no license to them is given. Each game has a notice with the details:
 
