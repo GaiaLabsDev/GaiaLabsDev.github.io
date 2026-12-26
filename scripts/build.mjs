@@ -100,6 +100,8 @@ ${body}
 `);
     written.push({ url, index });
 }
+/** A person or source that a game credits. In game.json only the name is required */
+const credit = (c, colon, notice) => (c.url ? external(c.url, esc(c.name)) : esc(c.name)) + (c.role ? colon + esc(c.role.replace('see NOTICE.md', notice)) : '');
 const crumbs = list => `<nav class="crumb" data-pagefind-ignore aria-label="Breadcrumb">${list.map(([href, text]) => `<a href="${href}">${esc(text)}</a>`).join(' / ')}</nav>`;
 const summaryOf = html => /<p>([\s\S]*?)<\/p>/.exec(html)?.[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&').trim().slice(0, 200);
 const searchForm = section => `<form class="find" role="search" action="/search/"><label>Search the docs<input type="search" name="q"></label>${section ? `<input type="hidden" name="section" value="${esc(section)}">` : ''}${button('Search', 'paper small')}</form>`;
@@ -158,7 +160,7 @@ const fill = {
     social: `<ul>${links(site.social.map(([t, h]) => [h, t]))}<li>Email: <a href="mailto:${site.links.email}">${site.links.email}</a></li></ul>`,
     funding: `<ul>${links(site.funding.map(([t, h]) => [h, t]))}</ul>`,
     notices: `<ul>${links(games.map(g => [`/games/${g.id}/notice/`, esc(g.title)]))}</ul>`,
-    credits: `<ul>${games.flatMap(g => g.credits.map(c => `<li>${esc(g.title)}: ${external(c.url, esc(c.name))}, ${esc(c.role.replace('see NOTICE.md', 'see the notice of the game'))}</li>`)).join('')}</ul>`,
+    credits: `<ul>${games.flatMap(g => g.credits.map(c => `<li>${esc(g.title)}: ${credit(c, ', ', 'see the notice of the game')}</li>`)).join('')}</ul>`,
     projectCredits: projects.filter(p => p.credits?.length).map(p => `<p><a href="/projects/${p.id}/">${esc(p.title)}</a>:</p><ul>${p.credits.map(c => `<li>${esc(c)}</li>`).join('')}</ul>`).join(''),
 };
 const content = name => { const out = render(read(join(root, `content/${name}.md`)), root, { own: true }); return { ...out, html: out.html.replace(/<p>\{\{(\w+)\}\}<\/p>/g, (_, key) => fill[key]) }; };
@@ -221,7 +223,7 @@ ${g.about ? inline(g.about, join(g.dir, 'README.md')) : ''}
 <h2 id="package">Version and package</h2>${table(['Where', 'Version'], [['gaia-games', esc(g.version) + (pages.has(join(g.dir, 'CHANGELOG.md')) ? `, <a href="/games/${g.id}/changelog/">changelog</a>` : '')], [`npm, <code>${esc(g.pkg.name)}</code>`, version ? external(`https://www.npmjs.com/package/${g.pkg.name}`, esc(version)) + (version === g.version ? '' : ', older than the repository') : version === null ? 'Not published yet' : 'Unknown: npm did not answer when this page was made'], ['Needs <code>@gaialabs/core</code>', `${esc(g.minCore)} or later`]])}
 ${version === g.version ? `<pre><code>npm install ${esc(g.pkg.name)}</code></pre>` : ''}<p><a href="${sources.games.url}/tree/main/games/${g.id}">Open the folder on GitHub</a></p>
 ${related.length ? `<h2 id="related">Mods and tools</h2><ul>${related.map(p => `<li><a href="/projects/${p.kind === 'retranslation' ? `${p.id}/` : `#${p.id}`}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`).join('')}</ul>` : ''}
-${g.credits.length ? `<h2 id="credits">Credits</h2><ul>${g.credits.map(c => `<li>${external(c.url, esc(c.name))}: ${esc(c.role.replace('see NOTICE.md', 'see the notice'))}</li>`).join('')}</ul>` : ''}
+${g.credits.length ? `<h2 id="credits">Credits</h2><ul>${g.credits.map(c => `<li>${credit(c, ': ', 'see the notice')}</li>`).join('')}</ul>` : ''}
 ${box('Note', `<p>No ROM is provided. ${esc(g.regions.map(r => r.title.replace(/ \(.*/, '')).filter((t, i, a) => a.indexOf(t) === i).join(' and '))} and everything in the game belong to the rights holders. GaiaLabs is a fan project and not affiliated with them. <a href="/games/${g.id}/notice/">Notice and licenses</a></p>`)}</div>`,
     });
     for (const r of g.regions) {
