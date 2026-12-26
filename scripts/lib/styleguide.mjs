@@ -1,6 +1,6 @@
 // The style guide: every look of components.mjs side by side at /style-guide/, and heroes and phone menus as pages of their own.
 // It is not in the menu, the search or the sitemap.
-import { button, divider, gameCards, hero, link, logo, mapped, tag, THEMES } from './components.mjs';
+import { button, divider, gameCards, hero, link, logo, tag, THEMES } from './components.mjs';
 import { esc, table } from './util.mjs';
 
 const HERO_LOOKS = [
@@ -18,7 +18,7 @@ const MENU_LOOKS = [
 export function styleGuide({ page, games, cover }) {
     const parts = { styles: ['/components.css'], scripts: '\n<script src="/components.js" type="module"></script>', index: false };
     const some = [cover, ...games.filter(g => g !== cover)].slice(0, 3);
-    const regions = games.flatMap(g => g.regions), exact = regions.find(r => r.test === 'report' || r.test === 'readme'), open = regions.filter(r => r.test === 'unfinished').sort((a, b) => mapped(b) - mapped(a))[0];
+    const regions = games.flatMap(g => g.regions), exact = regions.find(r => r.test === 'pass'), open = regions.find(r => r.test === 'fail');
     const states = [exact, open].filter(Boolean);
     const look = (name, note, demo, code, plain) => `<div class="look"><h3>${name}</h3><p class="fine">${note}</p><div class="demo${plain ? ' plain' : ''}">${demo}</div><details><summary>Code</summary><pre><code>${esc(code)}</code></pre></details></div>`;
     const looks = list => `<div class="looks">${list.join('')}</div>`;
@@ -46,7 +46,7 @@ export function styleGuide({ page, games, cover }) {
 ].map(([variant, name, note]) => look(name, note, button('Browse the games', '/games/', { variant }), `button('Browse the games', '/games/', { variant: '${variant}' })`)))}
 
 <h2 id="tags">Status tags</h2>${looks([
-    ['plain', 'A. Plain', 'In use.'], ['cut', 'B. Cut Mono, clipped', 'Stronger, for few tags on a page.'], ['meter', 'C. Progress meter', 'Five blocks mean byte-exact. Before that, a block is a full fifth of the ROM that is mapped, and filler counts as not mapped.'],
+    ['plain', 'A. Plain', 'In use.'], ['cut', 'B. Cut Mono, clipped', 'Stronger, for few tags on a page.'],
 ].map(([variant, name, note]) => look(name, note, states.map(r => tag(r, { variant })).join(' '), `tag(region, { variant: '${variant}' })`)))}
 
 <h2 id="links">Links</h2>${looks([

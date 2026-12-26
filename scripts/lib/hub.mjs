@@ -1,19 +1,29 @@
 // Parts that only this site has. The shared ones are in theme/parts.mjs.
-import { button, cartridge, meter, tag } from '../../theme/parts.mjs';
+import { button, cartridge, meters, tag } from '../../theme/parts.mjs';
 import { mapSvg } from './games.mjs';
-import { esc } from './util.mjs';
+import { day, esc, share } from './util.mjs';
 
-const STATE = { report: ['ok', 'byte-exact'], readme: ['ok', 'byte-exact'], unfinished: ['open', 'unfinished'], unknown: ['', 'not stated'] };
-/** Percent of the ROM that has a type in the map; filler counts as not mapped */
-const mapped = r => 100 * (1 - r.map.totals[0] / r.map.size);
-export const regionTags = g => `<span class="tags">${g.regions.map(r => tag(`${r.name}: ${STATE[r.test][1]}`, STATE[r.test][0])).join('')}</span>`;
-export const meters = g => g.regions.map(r => meter(`${r.name}: ${Math.floor(mapped(r))}% mapped`, mapped(r), STATE[r.test][0])).join('');
+const SETUP = 'Set up, mapping not started';
+export const stageOf = r => r.metrics.stage === 'setup' ? SETUP : 'Started';
+export const regionTags = g => `<span class="tags">${g.regions.map(r => r.metrics.stage === 'setup' ? tag(`${r.name}: set up`) : r.test === 'pass' ? tag(`${r.name}: byte-exact`, 'ok') : tag(`${r.name}: started`, 'open')).join('')}</span>`;
+/** One row for each region: its name, its stage, how far it is, and when a number last changed. A region that is only set up has no meters */
+export const progress = g => g.regions.map(r => {
+    const m = r.metrics, known = [['Mapped', m.mapped], ['Accuracy', m.accuracy], ['Named', m.named]].filter(([, s]) => s);
+    return `<div class="progress"><p><strong>${r.name}</strong> ${m.stage === 'setup' ? SETUP : 'Started'}${m.report ? `<span class="fine">Last changed ${day(m.changed)}</span>` : '<span class="fine">Counted from the map alone, not measured yet</span>'}</p>${m.stage === 'setup' ? '' : meters(known.map(([name, [part, of]]) => [`${name} ${share(part, of)}`, of ? 100 * part / of : 0]))}</div>`;
+}).join('');
+/** The last 30 entries of the history: Mapped as a line, verified bytes of the ROM as a dashed one */
+export function trend({ history }) {
+    const list = history.slice(-30), x = i => (i * 88 / (list.length - 1) + 1).toFixed(1), y = n => (23 - 22 * n).toFixed(1);
+    if (list.length < 2) return 'No change yet';
+    const line = of => list.map((e, i) => `${i ? 'L' : 'M'}${x(i)} ${y(of(e))}`).join(''), at = (e, k) => share(e[k], e.of), [a, b] = [list[0], list.at(-1)];
+    return `<svg class="trend" viewBox="0 0 90 24" role="img" aria-label="From ${day(a.date)} to ${day(b.date)}: mapped from ${at(a, 'mapped')} to ${at(b, 'mapped')} of the ROM, verified from ${at(a, 'verified')} to ${at(b, 'verified')}"><path d="${line(e => e.mapped / e.of)}"/><path d="${line(e => e.verified / e.of)}"/></svg>`;
+}
 export const cover = (g, level = 3) => cartridge(mapSvg(g.regions[0].map), `<h${level}>${esc(g.title)}</h${level}>${regionTags(g)}`, `/games/${g.id}/`);
 export const covers = games => `<ul class="covers">${games.map(g => `<li>${cover(g)}</li>`).join('')}</ul>`;
 /** One game with its cover: an entry of the game list, or with `head` the top of its own page */
 export function game(g, { head, text = '', label = `Map of the ${g.title} ROM, coloured by what it holds` }) {
     const docs = g.docs.length ? `/games/${g.id}/docs/` : '', main = head ? button('ROM contents', '', `/games/${g.id}/map/${g.regions[0].key}/`) : button('Open the map', 'sea', `/games/${g.id}/`), h = head ? 1 : 2;
-    return `<${head ? 'header' : 'article'} class="entry"><div><h${h}>${esc(g.title)}</h${h}>${text}${meters(g)}<p class="gl-actions">${main}${docs && button('Read the docs', 'quiet', docs)}</p></div>
+    return `<${head ? 'header' : 'article'} class="entry"><div><h${h}>${esc(g.title)}</h${h}>${text}${progress(g)}<p class="gl-actions">${main}${docs && button('Read the docs', 'quiet', docs)}</p></div>
 ${cartridge(mapSvg(g.regions[0].map, label), regionTags(g))}</${head ? 'header' : 'article'}>`;
 }
 

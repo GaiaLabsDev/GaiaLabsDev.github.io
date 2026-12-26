@@ -10,9 +10,13 @@ footer{margin-top:5rem;padding-block:1.8rem;background:var(--gl-soft)}footer ul{
 /* The map of a ROM */
 .map{shape-rendering:crispEdges}.map:not(.gl-cart>*,.gl-card>*){display:block;width:100%;height:9rem}.gl-card>.map{background:var(--gl-navy);--gl-kind-raw:var(--gl-shell-raw)}
 .k-code{fill:var(--gl-kind-code);background:var(--gl-kind-code)}.k-gfx{fill:var(--gl-kind-gfx);background:var(--gl-kind-gfx)}.k-sound{fill:var(--gl-kind-sound);background:var(--gl-kind-sound)}.k-text{fill:var(--gl-kind-text);background:var(--gl-kind-text)}.k-data{fill:var(--gl-kind-data);background:var(--gl-kind-data)}.k-raw{fill:var(--gl-kind-raw);background:var(--gl-kind-raw)}
-i[class^=k-]{display:inline-block;width:.85rem;height:.85rem;margin-right:.5rem}
+/* Typed, but nothing supports it; and disputed: the bytes speak against the type */
+.typed{opacity:.45}path.disputed{fill:none;stroke:var(--gl-ink);stroke-width:2;vector-effect:non-scaling-stroke}.gl-cart .disputed,.gl-card .disputed{stroke:var(--gl-on-dark)}i.disputed{border:2px solid var(--gl-ink)}
+.progress{margin:.9rem 0}.progress p{margin:0 0 .2rem}.progress .fine{margin-left:.8rem}
+.trend{display:block;width:90px;height:24px}.trend path{fill:none;stroke:var(--gl-rule);stroke-width:2}.trend path+path{stroke:var(--gl-ink);stroke-dasharray:3 2}
+i:is([class^=k-],.disputed){display:inline-block;width:.85rem;height:.85rem;margin-right:.5rem}
 .legend{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;list-style:none;padding:0;margin:.8rem 0 0}
-@media(forced-colors:active){.map,i[class^=k-]{forced-color-adjust:none}}
+@media(forced-colors:active){.map,i:is([class^=k-],.disputed){forced-color-adjust:none}}
 
 /* Landing page */
 .band{background:var(--gl-warm);padding-bottom:clamp(2.5rem,6vw,4.5rem)}.band.gold{--gl-shade:var(--gl-gold-press);background:var(--gl-gold);color:var(--gl-gold-ink);margin-top:clamp(2.5rem,6vw,4.5rem);padding-block:2.6rem}.band.gold+footer,main:has(>.gold:last-child)+footer{margin-top:0}

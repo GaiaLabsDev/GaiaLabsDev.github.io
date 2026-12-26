@@ -25,7 +25,7 @@ export function styleGuide2({ page, games, cover, nav, dist }) {
     const section = (id, title, lead, html) => `<section aria-labelledby="${id}"><h2 id="${id}">${title}</h2><p class="copy">${lead}</p>${html}</section>`;
     const use = (title, note, html, look = '') => `<div class="use ${look}"><h3>${title}</h3><p class="fine">${note}</p>${html}</div>`;
     const some = [cover, ...games.filter(g => g !== cover)].slice(0, 3), main = cover.regions[0];
-    const open = games.flatMap(g => g.regions.map(r => ({ g, r }))).find(({ r }) => r.test === 'unfinished');
+    const all = games.flatMap(g => g.regions.map(r => ({ g, r }))), open = all.find(({ r }) => r.test === 'fail') ?? all[0];
     const mib = n => `${n / 1048576} MiB`;
     const sample = '<p>GaiaLabs turns a ROM you own into assembly, text and graphics you can read, and builds a working ROM from them again. Name what you are <i>sure</i> of, and leave the rest <b>neutral</b>.</p><p class="alike">0O 1lI 8B 5S $C0:8B0D</p>';
     const listing = `; Wait until the screen is drawn
@@ -54,7 +54,7 @@ WaitFrame:
 <h1>Style guide 2</h1><p class="copy lead">Pick a look and this whole page changes with it: the bar above, the headlines, the text and the links. Your picks stay in this browser, and the sample pages use them too.</p>
 <p class="actions">${SAMPLES.map(([id, t]) => button(t, id === 'landing' ? 'main' : 'paper', { href: `/style-guide-2/${id}/` })).join('')}</p>
 
-${section('themes', 'Themes', 'The three you kept. Two light ones share a navy bar and a page that is never plain white; Night shift is the dark one.', picks('theme', v => `<div class="mini" data-theme="${v}"><div class="mini-bar">${logo}<span>Games</span></div><div class="mini-page"><p class="title">Illusion of Gaia</p><p>The US ROM rebuilds byte for byte. <a class="l gold" href="/docs/mapping/">Map another</a></p><div class="mini-panel">${tag('byte-exact', 'ok')} ${tag('unfinished', 'open')}</div></div><p class="mini-note" data-contrast></p></div>`, 'two'))}
+${section('themes', 'Themes', 'The three you kept. Two light ones share a navy bar and a page that is never plain white; Night shift is the dark one.', picks('theme', v => `<div class="mini" data-theme="${v}"><div class="mini-bar">${logo}<span>Games</span></div><div class="mini-page"><p class="title">Illusion of Gaia</p><p>The US ROM rebuilds byte for byte. <a class="l gold" href="/docs/mapping/">Map another</a></p><div class="mini-panel">${tag('byte-exact', 'ok')} ${tag('started', 'open')}</div></div><p class="mini-note" data-contrast></p></div>`, 'two'))}
 
 ${section('logo-colours', 'Logo colours', 'The shapes stay the same; only the colours move. The numbers compare brightness: above 3 to 1 a shape is easy to tell from what is behind it.', picks('logo', v => `<div class="logo-demo" data-logo="${v}"><div class="on-bar">${mark(104)}${mark(32, 'mark-small')}${mark(16, 'mark-small')}</div><div class="on-page">${mark(104)}${mark(32, 'mark-small')}${mark(16, 'mark-small')}</div></div><p class="fine" data-logo-contrast="${v}"></p>`))}
 
@@ -76,7 +76,7 @@ ${section('links', 'Links', 'Point at the words to see each one respond.', picks
 
 ${section('focus', 'Focus', 'Focus answers one question for people who use the keyboard: where am I? Mouse and touch readers almost never see it.', `${picks('focus', focused, 'two')}<h3>Try it</h3><p class="fine">Press Tab through these, or let the page do it.</p><p class="actions">${button('Walk through', 'paper', { attrs: 'data-walk' })}</p><div class="demo try"><span>${button('Main')}</span><span>${button('Quiet', 'quiet')}</span><span>${button('Chip', 'chip')}</span><span><a class="l" href="/docs/">A link in text</a></span><label>A field<span><input type="text" size="12"></span></label></div>`)}
 
-${section('tags', 'Tags and meters', 'A tag says what something is. A meter says how far it has come. They are separate because they disagree: a map can rebuild byte for byte long before all of it is understood.', `<div class="uses">${use('Tags', 'State, version, kind and place.', `<p class="tags">${tag('byte-exact', 'ok')}${tag('unfinished', 'open')}${tag('stopped', 'stop')}${tag('new', 'new')}${tag(`v${cover.version}`)}${tag('USA')}${tag('assembly', 'info')}</p>`)}
+${section('tags', 'Tags and meters', 'A tag says what something is. A meter says how far it has come. They are separate because they disagree: a map can rebuild byte for byte long before all of it is understood.', `<div class="uses">${use('Tags', 'State, version, kind and place.', `<p class="tags">${tag('byte-exact', 'ok')}${tag('started', 'open')}${tag('stopped', 'stop')}${tag('new', 'new')}${tag(`v${cover.version}`)}${tag('USA')}${tag('assembly', 'info')}</p>`)}
 ${use('Meter in a line', 'The blocks fill by the real percentage, so even a small share shows.', `<div class="stack">${games.slice(0, 3).map(g => `<div><b>${esc(g.title)}</b><br>${g.regions.map(r => meter(r)).join('')}</div>`).join('')}</div>`)}
 ${use('Meter for one game', 'For the head of a game page.', meter(open.r, { big: true }))}</div>`)}
 
@@ -94,7 +94,7 @@ ${use('Shelf, kept for later', 'Not planned for a page now. Every game on one li
 
 ${section('dialogs', 'More uses for the dialog box', 'Navy is for moments that stop the reader. Inside a document the box takes the colours of the page, with a coloured frame for its tone.', `<div class="uses">${use('Notice', 'Good to know.', box('<p>GaiaLabs provides no ROMs. You need your own copy of the game.</p>', { name: 'Note' }))}
 ${use('Done', 'Something worked.', box(`<p>${esc(main.title)} passes the byte-exact test.</p>`, { tone: 'good', name: 'Byte-exact' }))}
-${use('Take care', 'Something is not ready.', box(`<p>The ${open.r.name} map of ${esc(open.g.title)} is unfinished: ${Math.floor(mapped(open.r))}% is mapped, and it does not rebuild yet.</p>`, { tone: 'warn', name: 'Unfinished' }))}
+${use('Take care', 'Something is not ready.', box(`<p>The ${open.r.name} map of ${esc(open.g.title)} has started: ${Math.floor(mapped(open.r))}% is mapped, and it does not rebuild yet.</p>`, { tone: 'warn', name: 'Not yet' }))}
 ${use('Stop', 'Something went wrong, and what to do next.', box('<p>This file is not the ROM this map was made for. Compare its SHA-1 with the one on the game page.</p>', { tone: 'stop', name: 'Wrong ROM' }))}
 ${use('Guide who talks', 'A short tip beside a long text.', box(`<div class="talk">${mark(64)}<p>Name what you are sure of. Leave the rest neutral.</p></div>`, { tone: 'game', name: 'Gaia' }))}
 ${use('Steps', 'One thing at a time. The arrow turns the page.', box(`<div data-steps><p>Bring your own ROM. Its SHA-1 tells you if it is the right one.</p><p hidden>Extract it. You get assembly, text and graphics you can read.</p><p hidden>Change something, then rebuild it into a working ROM.</p><button type="button" class="next"><span class="count">1 of 3</span><i class="more" aria-hidden="true"></i><span class="sr">Next step</span></button></div>`, { tone: 'game', name: 'Get started' }))}
