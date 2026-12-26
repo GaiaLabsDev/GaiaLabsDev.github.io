@@ -233,7 +233,7 @@ function progressPage(g, r) {
         html: `<p>Measured on ${day(m.date)}${stale ? '; the map has changed since' : ''}. None of these numbers alone says that a map is finished.</p>${mapSvg(r.map, `Map of the ${r.title} ROM: strong colours are supported by something else, faint ones only typed, outlined ones disputed`)}${legend}
 ${table(['Measure', '#Share', 'What it counts'], [
             ['Mapped', share(m.mapped.bytes, m.mapped.of), `${num(m.mapped.bytes)} of ${num(m.mapped.of)} bytes have a type that says what they are`],
-            ['Accuracy', share(v.bytes, m.mapped.bytes), `Of those, ${num(v.bytes)} bytes are supported: ${num(v.byReference)} by code or data that leads to them, ${num(v.byTrace)} by a trace of the running game, ${num(v.byCheck)} by what they hold, ${num(v.byReview)} by a review. ${num(v.disputed)} are disputed`],
+            ['Accuracy', share(v.bytes, m.mapped.bytes), `Of those, ${num(v.bytes)} bytes are supported: ${num(v.byReference)} by code or data that leads to them, ${num(v.byTrace)} by a trace of the running game, ${num(v.byCheck)} by what they hold, ${num(v.byReview)} by a review${v.byTwin ? `, ${num(v.byTwin)} by the same bytes or code in another region of the game` : ''}. ${num(v.disputed)} are disputed`],
             ['Named', share(d.named.labels, d.named.of), `${of(d.named.labels, d.named.of)} labels have a name of their own`],
             ['Described', share(d.described.routines, d.described.ofRoutines), `${of(d.described.routines, d.described.ofRoutines)} routines and ${of(d.described.blocks, d.described.ofBlocks)} blocks have a note`],
             ['Reviewed', share(d.reviewed.bytes, m.mapped.bytes), `${num(d.reviewed.people)} bytes were read by people, ${num(d.reviewed.agents)} by AI agents`],
