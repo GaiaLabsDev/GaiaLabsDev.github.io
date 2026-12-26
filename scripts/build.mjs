@@ -8,6 +8,7 @@ import { design } from './lib/design.mjs';
 import { KINDS, legend, mapSvg, readGames } from './lib/games.mjs';
 import { cards, covers, game, icon, linkCard, pile, stageOf, trend } from './lib/hub.mjs';
 import { createRenderer, withoutQuotes } from './lib/markdown.mjs';
+import { atom, jsonFeed, newsJson, newsPage, readNews } from './lib/news.mjs';
 import { latestRelease, manifest, npmVersion } from './lib/remote.mjs';
 import { OLD_GUIDES } from './lib/options.mjs';
 import { styleGuide } from './lib/styleguide.mjs';
@@ -61,7 +62,9 @@ const inline = (text, file) => render(text, file ?? root, { own: !file }).html;
 // ---- Page frame ----
 const written = [];
 const NAV = [['/games/', 'Games'], ['/docs/', 'Docs'], ['/projects/', 'Projects'], ['/about/', 'About'], ['/support/', 'Support'], ['/search/', 'Search']];
-const FOOT = [['/docs/getting-started/', 'Getting started'], ['/contribute/', 'Contribute'], ['/licenses/', 'Licenses and credits'], ...site.social.map(([t, h]) => [h, t])];
+const FOOT = [['/news/', 'What’s new'], ['/docs/getting-started/', 'Getting started'], ['/contribute/', 'Contribute'], ['/licenses/', 'Licenses and credits'], ...site.social.map(([t, h]) => [h, t])];
+// The feeds of /news/, named in the head of every page so that feed readers find them
+const NEWS_TITLE = `${site.name}: what’s new`, FEEDS = [['/news/feed.xml', 'Atom', 'application/atom+xml'], ['/news/feed.json', 'JSON Feed', 'application/feed+json']];
 const links = list => list.map(([href, text]) => `<li><a href="${href}">${text}</a></li>`).join('');
 /** @param section filter of the search; undefined keeps the page out of it
  * @param old the frame of the first two style guides, with site.css; the options after it are only for that
@@ -84,7 +87,7 @@ ${index ? `<link rel="canonical" href="${site.url}${url}">` : '<meta name="robot
 ${old ? `<link rel="preload" href="/fonts/GaiaLabsCutMonoShadow-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">` : `<script>${early}</script>
 <link rel="preload" href="/theme/fonts/GaiaLabsCutMono-BoldWide.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/theme/theme.css"><link rel="stylesheet" href="/hub.css">`}${styles.map(href => `<link rel="stylesheet" href="${href}">`).join('')}
+<link rel="stylesheet" href="/theme/theme.css"><link rel="stylesheet" href="/hub.css">`}${FEEDS.map(([href, , type]) => `<link rel="alternate" type="${type}" title="${esc(NEWS_TITLE)}" href="${href}">`).join('')}${styles.map(href => `<link rel="stylesheet" href="${href}">`).join('')}
 <script src="/site.js" type="module"></script>${old ? '' : '<script src="/theme/theme.js" type="module"></script>'}${scripts}
 </head>
 <body>
@@ -312,6 +315,18 @@ page('/projects/', {
 <h3>On npm</h3>${table(['Package', 'Version'], ['@gaialabs/core', '@gaialabs/analysis'].map(n => [external(`https://www.npmjs.com/package/${n}`, `<code>${n}</code>`), esc(npm[n] ?? 'Unknown')]))}
 <h2 id="planned">Planned</h2><p>These do not exist yet.</p>${projectCards('planned')}</div>`,
 });
+
+// ---- What's new: released versions from the changelogs, shown once npm has them (lib/news.mjs) ----
+const unchecked = [];
+const news = await readNews({ site, sources, games, docPage: url => [...pages.values()].includes(url) ? url : undefined, warn: (text, pkg) => { warnings.push(text); if (pkg) unchecked.push(pkg); } });
+/** One changelog line as HTML, without the paragraph around it */
+const line = (text, file) => inline(text, file).trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1');
+page('/news/', { title: 'What’s new', section: 'About', description: `Releases of the ${site.name} kit and game maps, newest first, with Atom and JSON feeds.`, body: newsPage(news, { inline: line, feeds: FEEDS.map(([href, text]) => [href, text]), unchecked }) });
+const feedOptions = { site, inline: line, page: '/news/', title: NEWS_TITLE };
+writeFileSync(join(dist, 'news/feed.xml'), atom(news, { ...feedOptions, self: '/news/feed.xml' }));
+writeFileSync(join(dist, 'news/feed.json'), jsonFeed(news, { ...feedOptions, self: '/news/feed.json' }));
+writeFileSync(join(dist, 'news/news.json'), newsJson(news, sources));
+console.log(`What's new: ${news.filter(e => e.state === 'shipped').length} shipped, ${news.filter(e => e.state === 'done').length} waiting on npm`);
 
 // ---- Home, search, 404 ----
 const cover = games.find(g => g.id === 'iog') ?? games[0];

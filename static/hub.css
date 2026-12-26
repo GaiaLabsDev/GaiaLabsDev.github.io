@@ -60,3 +60,6 @@ i:is([class^=k-],.disputed){display:inline-block;width:.85rem;height:.85rem;marg
 /* Style guide: samples and colours */
 .demo{margin:1rem 0 0;padding:1.3rem;border:1px solid var(--gl-line);background:var(--gl-bg);color:var(--gl-ink)}.demo+pre{margin-top:0;border-top:0}.demo>:first-child{margin-top:0}.demo>p:last-child{margin-bottom:0}.demo>.gl-window:first-child{margin-top:.8rem}.demo :is(.gl-cart,.gl-card){max-width:20rem}
 .swatch{display:inline-block;width:1.5rem;height:1.5rem;margin-right:.5rem;vertical-align:middle;background:var(--c);border:1px solid var(--gl-dim)}
+
+/* What's new */
+.news{padding-block:1.1rem;border-top:2px solid var(--gl-line)}.news h3{margin:0 0 .2rem}.news h3 a{color:inherit}.news h4{margin:.8rem 0 .2rem}.news ul{margin:.4rem 0}.news .gl-tag{margin-right:.5rem}

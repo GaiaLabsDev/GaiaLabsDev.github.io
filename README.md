@@ -29,6 +29,16 @@ GAIA_GAMES=../gaia-games GAIA_KIT=../gaia-kit npm run build
 | `static-guides/` | Files of the two old style guides, only in local builds |
 | `scripts/` | The build: `build.mjs` makes the pages, `lib/` reads the sources |
 
+## What's new
+
+`/news/` lists every released version of the gaia-kit packages and the gaia-games maps, newest first, with an Atom feed (`/news/feed.xml`) and a JSON Feed (`/news/feed.json`). Every page names both feeds in its head. It is made by `scripts/lib/news.mjs`:
+
+- An entry is a `## 1.2.0 (2026-12-24)` section of a changelog on `main`: `packages/*/CHANGELOG.md` in gaia-kit, `games/*/CHANGELOG.md` in gaia-games. Commits never become entries, and `## Unreleased` is not shown.
+- A version is listed once npm shows it, with the time npm gives as its date. A version on `main` that npm does not have yet waits; one that never reached npm while a newer one did is skipped.
+- `/news/news.json` keeps every entry with its state. When npm does not answer, the build keeps the state of the deployed `news.json`, and an entry never goes back once it was listed.
+- Ids are `tag:` URIs without the address of the site, so a new domain does not show old entries again in feed readers.
+- The hourly run also rebuilds when npm now has a version that `news.json` still lists as waiting.
+
 ## Style guide
 
 `/design/` is the style guide: what the look is, when to use which part, and how another site takes it over. It is made by `scripts/lib/design.mjs`. The shared parts are in `theme/parts.mjs`, those of this site in `scripts/lib/hub.mjs`.
