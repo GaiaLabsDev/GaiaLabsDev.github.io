@@ -11,6 +11,8 @@ export const button = (text, look = '', href) => href ? `<a class="${cls('gl-but
 /** @param tone ok, open or stop */
 export const tag = (text, tone = '') => `<span class="${cls('gl-tag', tone)}">${text}</span>`;
 export const meter = (text, percent, tone = '') => `<span class="${cls('gl-meter', tone)}" style="--n:${percent.toFixed(1)}%">${text}</span>`;
+/** Several meters side by side, each short @param list [text, percent] */
+export const meters = list => `<div class="gl-meters">${list.map(([text, percent]) => meter(text, percent)).join('')}</div>`;
 /** @param art an <svg> or <img> that fills the label @param face what stands on the shell */
 export const cartridge = (art, face, href) => href ? `<a class="gl-cart" href="${esc(href)}">${art}${face}</a>` : `<div class="gl-cart">${art}${face}</div>`;
 /** @param tone nothing for a note, or good, warn, stop, game (the navy text window) */
