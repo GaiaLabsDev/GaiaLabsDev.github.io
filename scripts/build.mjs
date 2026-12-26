@@ -68,13 +68,14 @@ function page(url, { title, description = site.description, body, section, scrip
 <meta name="description" content="${esc(description)}">
 ${index ? `<link rel="canonical" href="${site.url}${url}">` : '<meta name="robots" content="noindex">'}
 <meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${site.url}${url}"><meta property="og:image" content="${site.url}/android-chrome-512x512.png">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon-32x32.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/GaiaLabsCutMonoShadow-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js" type="module"></script>${scripts}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap"><a class="brand" href="/"><img src="/android-chrome-192x192.png" width="40" height="40" alt="">GaiaLabs</a>
+<header><div class="wrap"><a class="brand" href="/"><picture><source srcset="/logo-for-dark.svg" media="(prefers-color-scheme: dark)"><img src="/logo-for-light.svg" width="203" height="40" alt="GaiaLabs"></picture></a>
 <nav aria-label="Main">${NAV.map(([href, text]) => `<a href="${href}"${href === current ? ` aria-current="${href === url ? 'page' : 'true'}"` : ''}>${text}</a>`).join('')}</nav></div></header>
 <main id="main" tabindex="-1"${section ? ' data-pagefind-body' : ''}>${section ? `<span hidden data-pagefind-filter="section" data-pagefind-meta="section">${esc(section)}</span>` : ''}
 ${body}
