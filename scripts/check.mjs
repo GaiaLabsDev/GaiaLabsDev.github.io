@@ -39,7 +39,7 @@ for (const [url, html] of pages) {
 }
 for (const name of new Set([...parts.matchAll(/\.(gl-[\w-]+)/g)].map(m => m[1]))) if (!used.has(name)) errors.push(`theme/parts.css: no page uses ${name}`);
 // Other repositories of the organization are served at these addresses
-for (const name of ['ide', 'mapper', 'spriter', 'gaia-games', 'gaia-kit', 'gaia-gallery']) if (readdirSync(dist).includes(name)) errors.push(`/${name}/ belongs to another repository`);
+for (const name of ['explore', 'ide', 'mapper', 'spriter', 'gaia-games', 'gaia-kit', 'gaia-gallery']) if (readdirSync(dist).includes(name)) errors.push(`/${name}/ belongs to another repository`);
 // The old guides are for local builds only
 if (!OLD_GUIDES) for (const f of [...walk(join(import.meta.dirname, '../static-guides')), 'style-guide', 'style-guide-2']) if (existsSync(join(dist, f))) errors.push(`/${f} belongs to the old style guides and must not be published`);
 for (const f of walk(dist)) if (/\.(sfc|smc|bps|ips|srm|asm|bin|pal|bgm|sfx|wav|mid|sf2|spc)$/i.test(f)) errors.push(`${f}: this kind of file must not be here`);

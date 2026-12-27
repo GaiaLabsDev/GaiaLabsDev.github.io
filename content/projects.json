@@ -40,6 +40,11 @@
     "summary": "The maps of all games, as data: what each address of a ROM holds, with names, notes and documentation. The game library of this site is made from it."
   },
   {
+    "id": "explore", "kind": "tool", "title": "ROM explorer", "status": "Live", "tone": "ok", "icon": ["lens", "tilemap"], "repo": "GaiaLabsDev/explore", "license": "GPL-3.0-or-later",
+    "link": { "text": "Open the explorer", "href": "https://gaialabsdev.github.io/explore/" },
+    "summary": "Open your own ROM and fly over the whole cartridge, from its banks down to single bytes, with the names and notes of our maps. The ROM stays on your device."
+  },
+  {
     "id": "gaia-translate", "kind": "tool", "title": "Gaia Translate", "status": "Live, for Robotrek", "tone": "ok", "icon": ["speech", "sound"], "repo": "Azarem/gaia-translate", "games": ["robotrek"], "license": "GPL-3.0-or-later",
     "link": { "text": "Open Gaia Translate", "href": "https://translate.gaia.studio/" },
     "summary": "A site where a community translates a game together: suggest wording for each line, vote, discuss, and publish a language to the retranslation project."
