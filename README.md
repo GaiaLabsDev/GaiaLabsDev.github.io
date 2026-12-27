@@ -11,7 +11,7 @@ You need Git and Node.js 22.18 or later.
 ```bash
 npm install --no-package-lock
 npm run build      # fetches the sources into .sources/ and writes dist/
-npm run check      # broken links, headings, reserved addresses
+npm run check      # tests, broken links, headings, reserved addresses
 npm run preview    # http://localhost:4173, the style guide is at /design/
 ```
 
@@ -25,11 +25,23 @@ GAIA_GAMES=../gaia-games GAIA_KIT=../gaia-kit npm run build
 |---|---|
 | `content/` | The pages that are written for this site, the project list, and the links and address of the site (`site.json`) |
 | `theme/` | The look that all GaiaLabs sites can share, with [its own README](theme/README.md) |
-| `static/` | `hub.css` (layout of this site) and scripts, copied as they are |
+| `static/` | `hub.css` (layout of this site) and scripts, copied as they are. `address/` belongs to the [address map](#address-map) |
 | `static-guides/` | Files of the two old style guides, only in local builds |
 | `scripts/` | The build: `build.mjs` makes the pages, `lib/` reads the sources |
 
 What a ROM holds is counted by kind: `scripts/lib/kinds.mjs` has one for each built-in file type of `@gaialabs/core`, and those that blocks hold. For a new one, add an entry there, its colour in `theme/tokens.mjs` and its class in `static/hub.css`. The build warns when these counts and a report in `metrics/` of gaia-games disagree about what is mapped.
+
+## Address map
+
+`/address/` is a tool of this site: it converts between file offsets, SNES addresses and cheat codes. It runs in the browser and reads no ROM.
+
+| File | What it holds |
+|---|---|
+| `scripts/lib/address.mjs` | The page, and the presets: one for each game, from the `config.json` of its first region |
+| `static/address/map.js` | The arithmetic: layouts, mirrors, cheat codes |
+| `static/address/notes.js` | The texts that follow the settings |
+| `static/address/page.js`, `static/address/page.css` | What connects them with the page, and its layout |
+| `test/address.test.mjs` | Tests of the first three |
 
 ## Style guide
 

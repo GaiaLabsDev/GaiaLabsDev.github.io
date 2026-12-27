@@ -26,7 +26,7 @@ for (const [url, html] of pages) {
 }
 // Rules of the theme, so that the sites stay light: see theme/README.md
 const css = f => readFileSync(join(import.meta.dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, ''), theme = readFileSync(join(dist, 'theme/theme.css'), 'utf-8'), parts = css('theme/parts.css');
-for (const [f, most] of [['theme/base.css', 5], ['theme/parts.css', 14], ['static/hub.css', 9]]) {
+for (const [f, most] of [['theme/base.css', 5], ['theme/parts.css', 14], ['static/hub.css', 9], ['static/address/page.css', 6]]) {
     const text = css(f), size = text.length / 1024;
     if (size > most) errors.push(`${f}: ${size.toFixed(1)} KB, the limit is ${most} KB`);
     for (const [colour] of text.matchAll(/#(?!0000?\b)[\da-f]{3,8}\b(?=[^{}]*\})|rgba?\(/gi)) errors.push(`${f}: the colour ${colour} belongs into theme/tokens.mjs`);
