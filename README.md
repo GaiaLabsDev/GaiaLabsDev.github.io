@@ -31,6 +31,16 @@ GAIA_GAMES=../gaia-games GAIA_KIT=../gaia-kit npm run build
 
 What a ROM holds is counted by kind: `scripts/lib/kinds.mjs` has one for each built-in file type of `@gaialabs/core`, and those that blocks hold. For a new one, add an entry there, its colour in `theme/tokens.mjs` and its class in `static/hub.css`. The build warns when these counts and a report in `metrics/` of gaia-games disagree about what is mapped.
 
+## Shared links
+
+Every page carries the tags for link previews (`shareTags` in `scripts/build.mjs`), with its own title and description and one picture for all: `static/link-preview.png`, 1200 by 630. After a change of the logo, theme or headline, draw it again:
+
+```bash
+npm run build && npm run link-preview && npm run build
+```
+
+It needs Chrome or Edge, so it is kept in the repository. The build puts a hash of the picture into its address, so that Discord and others load a new one. `npm run check` tests the tags of every page.
+
 ## Address map
 
 `/address/` is a tool of this site: it converts between file offsets, SNES addresses and cheat codes. It runs in the browser and reads no ROM.
