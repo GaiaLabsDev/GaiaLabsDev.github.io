@@ -14,4 +14,4 @@ createServer((request, response) => {
     if (!found) path = join(dist, '404.html');
     response.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
     createReadStream(path).pipe(response);
-}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));
+}).listen(port, 'localhost', () => console.log(`http://localhost:${port}`));
