@@ -53,6 +53,18 @@ It needs Chrome or Edge, so it is kept in the repository. The build puts a hash 
 | `static/address/page.js`, `static/address/page.css` | What connects them with the page, and its layout |
 | `test/address.test.mjs` | Tests of the first three |
 
+## What's new
+
+`/news/` lists every released version of the gaia-kit packages and the gaia-games maps, newest first, with an Atom feed (`/news/feed.xml`) and a JSON Feed (`/news/feed.json`). Every page names both feeds in its head. It is made by `scripts/lib/news.mjs`:
+
+- An entry is a `## 1.2.0 (2026-12-24)` section of a changelog on `main`: `packages/*/CHANGELOG.md` in gaia-kit, `games/*/CHANGELOG.md` in gaia-games. Commits never become entries, and `## Unreleased` is not shown.
+- A version is listed once npm shows it, with the time npm gives as its date. A version on `main` that npm does not have yet waits; one that never reached npm while a newer one did is skipped.
+- `/news/news.json` keeps every entry with its state. When npm does not answer, the build keeps the state of the deployed `news.json`, and an entry never goes back once it was listed.
+- Ids are `tag:` URIs without the address of the site, so a new domain does not show old entries again in feed readers.
+- The hourly run also rebuilds when npm now has a version that `news.json` still lists as waiting.
+- The page folds a list of more than 8 changes after the first 6; the feeds hold all of them. A release without notes under `## Unreleased` lists its commits, so write notes there for a release that people should understand.
+- `test/news.test.mjs` tests it without the network.
+
 ## Style guide
 
 `/design/` is the style guide: what the look is, when to use which part, and how another site takes it over. It is made by `scripts/lib/design.mjs`. The shared parts are in `theme/parts.mjs`, those of this site in `scripts/lib/hub.mjs`.

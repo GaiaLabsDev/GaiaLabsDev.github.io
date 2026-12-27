@@ -12,7 +12,14 @@ async function get(url) {
         await new Promise(r => setTimeout(r, attempt * 1000));
     }
 }
+const packages = new Map();
+/** What npm knows of a package, read once per build; null when it is not there */
+export const npmPackage = name => { if (!packages.has(name)) packages.set(name, get(`https://registry.npmjs.org/${name.replace('/', '%2f')}`)); return packages.get(name); };
 /** The latest version on npm; null when the package is not there */
-export const npmVersion = async name => { const data = await get(`https://registry.npmjs.org/${name.replace('/', '%2f')}`); return data && data['dist-tags'].latest; };
+export const npmVersion = async name => { const data = await npmPackage(name); return data && data['dist-tags'].latest; };
+/** When each version went live on npm: { '1.0.0': '2026-12-25T09:00:56.928Z' }, {} when the package is not there */
+export const npmTimes = async name => { const data = await npmPackage(name); return data === undefined ? undefined : Object.fromEntries(Object.entries(data?.time ?? {}).filter(([v]) => /^\d/.test(v))); };
+/** The site as it is deployed now: its own file at `path`, or null */
+export const live = (site, path) => get(`${site}${path}`);
 export const latestRelease = async repo => (await get(`https://api.github.com/repos/${repo}/releases?per_page=1`))?.[0];
 export const manifest = repo => get(`https://raw.githubusercontent.com/${repo}/main/modules/manifest.json`);
