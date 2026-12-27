@@ -1,9 +1,11 @@
 // The second style guide, at /style-guide-2/: the choices made from the first one, with alternatives that can be picked and tried live.
 // A pick is an attribute of <html> (data-theme, data-logo ...), kept in the browser, so the sample pages and phone frames follow it.
 import { join } from 'node:path';
-import { legend, mapSvg } from './games.mjs';
+import { legend as legendOf, mapSvg } from './games.mjs';
+import { KINDS } from './kinds.mjs';
 import { box, button, cards, choices, DEFAULTS, gameHero, header, landingHero, logo, mapped, mark, meter, modal, PICKS, pickedCards, pinsRow, sprite, tag } from './parts2.mjs';
 import { esc, num, read } from './util.mjs';
+const legend = legendOf();
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=Chakra+Petch:wght@400;700&family=IBM+Plex+Sans:ital,wght@0,400;0,700;1,400&family=Literata:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:ital,wght@0,400;0,700;1,400&display=swap';
 // Google leaves the lines of diagrams out unless a page asks for them by name
@@ -90,7 +92,7 @@ ${section('cartridges', 'More uses for the cartridge', 'The shell can hold more 
 ${use('Download', 'A release as something you can hold.', `<div class="cartbox"><div class="cart edge">${mapSvg(main.map)}<div class="face"><b class="name">${esc(cover.title)}</b><span class="tags">${tag(`v${cover.version}`)}${tag('USA')}</span>${button('Open the package', 'main small', { href: `/games/${cover.id}/#package` })}</div></div></div>`)}
 ${use('Empty slot', 'An invitation at the end of a list.', `<a class="empty-slot" href="/docs/mapping/"><b>Your game here</b><span>Follow the guide and map a ROM</span></a>`)}
 ${use('In a line', 'A small marker in search results and menus.', `<ul class="lines">${games.slice(0, 4).map(g => `<li><a href="/games/${g.id}/"><i class="tiny" aria-hidden="true"></i>${esc(g.title)}</a></li>`).join('')}</ul>`)}
-${use('Shelf, kept for later', 'Not planned for a page now. Every game on one line; the bands show what each ROM holds.', `<ul class="shelf">${games.map(g => `<li><a href="/games/${g.id}/"><span class="bands" aria-hidden="true">${['raw', 'data', 'code', 'text', 'gfx', 'sound'].map((k, i) => `<i class="k-${k}" style="flex:${g.regions[0].map.totals[i]}"></i>`).join('')}</span><b>${esc(g.title)}</b></a></li>`).join('')}</ul>`, 'wide')}</div>`)}
+${use('Shelf, kept for later', 'Not planned for a page now. Every game on one line; the bands show what each ROM holds.', `<ul class="shelf">${games.map(g => `<li><a href="/games/${g.id}/"><span class="bands" aria-hidden="true">${KINDS.map((k, i) => `<i class="k-${k.id}" style="flex:${g.regions[0].map.totals[i]}"></i>`).join('')}</span><b>${esc(g.title)}</b></a></li>`).join('')}</ul>`, 'wide')}</div>`)}
 
 ${section('dialogs', 'More uses for the dialog box', 'Navy is for moments that stop the reader. Inside a document the box takes the colours of the page, with a coloured frame for its tone.', `<div class="uses">${use('Notice', 'Good to know.', box('<p>GaiaLabs provides no ROMs. You need your own copy of the game.</p>', { name: 'Note' }))}
 ${use('Done', 'Something worked.', box(`<p>${esc(main.title)} passes the byte-exact test.</p>`, { tone: 'good', name: 'Byte-exact' }))}

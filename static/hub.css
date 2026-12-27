@@ -8,20 +8,21 @@ section.wrap{padding-top:clamp(2.5rem,6vw,4.5rem)}section.wrap>h2{margin-top:0;f
 footer{margin-top:5rem;padding-block:1.8rem;background:var(--gl-soft)}footer ul{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;list-style:none;padding:0;margin:0 0 1rem}footer select{margin-left:.5rem}
 
 /* The map of a ROM */
-.map{shape-rendering:crispEdges}.map:not(.gl-cart>*,.gl-card>*){display:block;width:100%;height:9rem}.gl-card>.map{background:var(--gl-navy);--gl-kind-raw:var(--gl-shell-raw)}
-.k-code{fill:var(--gl-kind-code);background:var(--gl-kind-code)}.k-gfx{fill:var(--gl-kind-gfx);background:var(--gl-kind-gfx)}.k-sound{fill:var(--gl-kind-sound);background:var(--gl-kind-sound)}.k-text{fill:var(--gl-kind-text);background:var(--gl-kind-text)}.k-data{fill:var(--gl-kind-data);background:var(--gl-kind-data)}.k-raw{fill:var(--gl-kind-raw);background:var(--gl-kind-raw)}
+.map{shape-rendering:crispEdges}.map:not(.gl-cart>*,.gl-card>*){display:block;width:100%;height:9rem}.gl-card>.map{background:var(--gl-navy);--gl-kind-raw:var(--gl-shell-raw);--gl-kind-unknown:var(--gl-shell-unknown);--gl-kind-mixed:var(--gl-shell-mixed)}
+/* The kinds of scripts/lib/kinds.mjs */
+[class^=k-],.icon{fill:var(--k);background:var(--k)}.k-code{--k:var(--gl-kind-code)}.k-script{--k:var(--gl-kind-script)}.k-gfx{--k:var(--gl-kind-gfx)}.k-sprite{--k:var(--gl-kind-sprite)}.k-tileset{--k:var(--gl-kind-tileset)}.k-tilemap{--k:var(--gl-kind-tilemap)}.k-screen{--k:var(--gl-kind-screen)}.k-palette{--k:var(--gl-kind-palette)}.k-music{--k:var(--gl-kind-music)}.k-sound{--k:var(--gl-kind-sound)}.k-spc{--k:var(--gl-kind-spc)}.k-text{--k:var(--gl-kind-text)}.k-data{--k:var(--gl-kind-data)}.k-other{--k:var(--gl-kind-other)}.k-filler{--k:var(--gl-kind-filler)}.k-mixed{--k:var(--gl-kind-mixed)}.k-unknown{--k:var(--gl-kind-unknown)}.k-header{--k:var(--gl-kind-header)}.k-raw{--k:var(--gl-kind-raw)}
 /* Typed, but nothing supports it; and disputed: the bytes speak against the type */
-.typed{opacity:.45}path.disputed{fill:none;stroke:var(--gl-ink);stroke-width:2;vector-effect:non-scaling-stroke}.gl-cart .disputed,.gl-card .disputed{stroke:var(--gl-on-dark)}i.disputed{border:2px solid var(--gl-ink)}
+.typed{opacity:.6}path.disputed{fill:none;stroke:var(--gl-ink);stroke-width:2;vector-effect:non-scaling-stroke}.gl-cart .disputed,.gl-card .disputed{stroke:var(--gl-on-dark)}i.disputed{border:2px solid var(--gl-ink)}
 .progress{margin:.9rem 0}.progress p{margin:0 0 .2rem}.progress .fine{margin-left:.8rem}
 .trend{display:block;width:90px;height:24px}.trend path{fill:none;stroke:var(--gl-rule);stroke-width:2}.trend path+path{stroke:var(--gl-ink);stroke-dasharray:3 2}
 i:is([class^=k-],.disputed){display:inline-block;width:.85rem;height:.85rem;margin-right:.5rem}
+/* What a ROM holds, as one bar */
+.mix{display:flex;gap:2px;height:1.6rem;margin:.5rem 0 1rem}.mix i[class]{flex:var(--n) 1 0;width:auto;height:auto;margin:0;min-width:2px}
 .legend{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;list-style:none;padding:0;margin:.8rem 0 0}
 @media(forced-colors:active){.map,i:is([class^=k-],.disputed){forced-color-adjust:none}}
 
 /* Landing page */
 .band{background:var(--gl-warm);padding-bottom:clamp(2.5rem,6vw,4.5rem)}.band.gold{--gl-shade:var(--gl-gold-press);background:var(--gl-gold);color:var(--gl-gold-ink);margin-top:clamp(2.5rem,6vw,4.5rem);padding-block:2.6rem}.band.gold+footer,main:has(>.gold:last-child)+footer{margin-top:0}
-.landing>.wrap:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2rem}
-.stack{position:relative;width:25rem;height:18rem}.stack .gl-cart{position:absolute;width:13.5rem;--art:8rem;box-shadow:6px 6px 0 var(--gl-window-gap)}.stack strong{font:400 1.15rem/1.1 var(--gl-head)}.stack .gl-cart:nth-child(1){left:0;top:1rem;rotate:-7deg}.stack .gl-cart:nth-child(2){right:0;top:0;rotate:6deg}.stack .gl-cart:nth-child(3){left:5.6rem;top:6.6rem;rotate:-1deg}
 .landing{padding-block:clamp(2.2rem,5vw,4rem) 1.4rem}.landing h1{font-size:clamp(2.1rem,5.2vw,3.8rem)}.landing p{font-size:1.15em;color:var(--gl-dim)}.landing .fine{font-size:.94em}
 .landing>.map:not(a){height:clamp(9rem,19vw,14rem);margin-block:2.2rem 1rem}
 /* Starts at more than half height: the map must be there even if the animation never runs */
@@ -38,7 +39,7 @@ i:is([class^=k-],.disputed){display:inline-block;width:.85rem;height:.85rem;marg
 .icon{padding:1rem;shape-rendering:crispEdges}.icon path{fill:var(--gl-navy)}.icon path+path{fill:var(--gl-on-dark)}
 
 /* Tables and forms */
-.scroll{overflow-x:auto;margin-block:1rem}.n{text-align:right;white-space:nowrap}td.n{font-family:var(--gl-code)}td{min-width:4rem}td code{overflow-wrap:break-word}
+.scroll{overflow-x:auto;margin-block:1rem}.n{text-align:right;white-space:nowrap}td.n{font-family:var(--gl-code)}td{min-width:4rem}td code{overflow-wrap:break-word}.says{min-width:13rem}
 .find{display:flex;flex-wrap:wrap;gap:.7rem;align-items:end}.find label{min-width:0;max-width:100%}.find :is(input,select){display:block;margin-top:.3rem;height:3rem}
 #results{list-style:none;padding:0}#results li{margin-block:1.4rem}#results a{font-size:1.1em}#results p{margin:.2rem 0;overflow-wrap:anywhere}
 
@@ -50,7 +51,6 @@ i:is([class^=k-],.disputed){display:inline-block;width:.85rem;height:.85rem;marg
 .gl-list details details summary{font-weight:400;padding:.25rem .6rem;font-size:.96rem}
 .toc{padding:.4rem 1rem;margin-block:1rem;background:var(--gl-raised);border:1px solid var(--gl-line)}.toc ul{columns:18rem;margin:.3rem 0 .6rem;padding-left:1.2rem}
 @media(min-width:60.01rem){.docnav{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto;scrollbar-width:thin}.docs>.docnav{align-self:start}}
-@media(max-width:66rem){.stack{display:none}}
 @media(max-width:22rem){.cards .gl-button{--x:.7rem}td,th{padding-inline:.4rem}}
 @media(max-width:60rem){.docs{grid-template-columns:minmax(0,1fr);gap:1.2rem}}
 @media(max-width:48rem){.entry{grid-template-columns:minmax(0,1fr)}.entry .gl-cart{order:-1;--art:9.5rem}.covers{gap:1.8rem}.covers .gl-cart{--art:7rem}td{min-width:6rem}}

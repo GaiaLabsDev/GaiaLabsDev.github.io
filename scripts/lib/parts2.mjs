@@ -25,8 +25,8 @@ export const STATUS = { pass: ['ok', 'byte-exact'], fail: ['open', 'started'], u
 export const tag = (text, tone = '') => `<span class="tag2 ${tone}">${text}</span>`;
 export const regionTag = r => tag(`${r.name}: ${STATUS[r.test][1]}`, STATUS[r.test][0]);
 export const regionTags = g => `<span class="tags">${g.regions.map(regionTag).join('')}</span>`;
-/** Percent of the ROM that has a type in the map; filler counts as not mapped */
-export const mapped = r => 100 * (1 - r.map.totals[0] / r.map.size);
+/** Percent of the ROM that has a type in the map */
+export const mapped = r => 100 * r.map.mapped / r.map.size;
 export const meter = (r, { big } = {}) => `<span class="meter2 ${big ? 'big' : ''} ${STATUS[r.test][0]}"><span class="blocks" style="--n:${mapped(r).toFixed(1)}%" aria-hidden="true"></span><span>${r.name}: ${Math.floor(mapped(r))}% mapped</span></span>`;
 export const pinsRow = (text = '') => text ? `<div class="pins2 named"><span>${text}</span></div>` : '<hr class="pins2">';
 

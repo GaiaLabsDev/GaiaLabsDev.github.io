@@ -47,7 +47,7 @@ const HEROES = {
     block: (g, h, id) => `<section class="hero-block" aria-labelledby="${id}"><div class="wrap"><h${h} class="hero-title" id="${id}">${TITLE.join('<br> ')}<i class="caret" aria-hidden="true"></i></h${h}>
 <p>GaiaLabs makes ${TEXT}</p><p class="actions">${button('Browse the games', '/games/', { variant: 'cut' })} ${button('Get started', '/docs/getting-started/', { variant: 'line' })}</p></div>
 ${mapSvg(g.regions[0].map, mapLabel(g), { byBank: true })}
-<div class="wrap">${legend}<p class="fine">This is ${esc(g.title)}, drawn from its map in gaia-games.</p></div></section>`,
+<div class="wrap">${legend(g.regions[0].map)}<p class="fine">This is ${esc(g.title)}, drawn from its map in gaia-games.</p></div></section>`,
     cartridge: (g, h, id) => `<section class="hero-cart" aria-labelledby="${id}"><div class="wrap"><div class="split"><div><h${h} class="hero-title" id="${id}">${TITLE.join(' ')}</h${h}>
 <p>${TEXT[0].toUpperCase() + TEXT.slice(1)}</p><p class="actions">${button('Browse the games', '/games/', { variant: 'chip' })} ${button('Get started', '/docs/getting-started/', { variant: 'soft' })}</p></div>
 <div class="cart big"><div class="label paper">${mapSvg(g.regions[0].map, mapLabel(g))}<div class="plate"><b>${esc(g.title)}</b>${tag(g.regions[0])}</div></div></div></div>${divider({ variant: 'pins' })}</div></section>`,

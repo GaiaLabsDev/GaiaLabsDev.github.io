@@ -5,14 +5,15 @@ import { basename, dirname, join } from 'node:path';
 import { listExports } from './lib/api.mjs';
 import { outsideBar, siteHeader, THEMES } from './lib/components.mjs';
 import { design } from './lib/design.mjs';
-import { KINDS, legend, mapSvg, readGames } from './lib/games.mjs';
-import { cards, covers, game, icon, linkCard, pile, stageOf, trend } from './lib/hub.mjs';
+import { legend, mapSvg, readGames } from './lib/games.mjs';
+import { chip, KIND, KINDS, mix, ORDER } from './lib/kinds.mjs';
+import { cards, covers, game, icon, linkCard, stageOf, trend } from './lib/hub.mjs';
 import { createRenderer, withoutQuotes } from './lib/markdown.mjs';
 import { latestRelease, manifest, npmVersion } from './lib/remote.mjs';
 import { OLD_GUIDES } from './lib/options.mjs';
 import { styleGuide } from './lib/styleguide.mjs';
 import { styleGuide2 } from './lib/styleguide2.mjs';
-import { day, esc, external, json, num, read, share, table, walk } from './lib/util.mjs';
+import { day, esc, exploreUrl, external, json, num, read, share, table, walk } from './lib/util.mjs';
 import { buildTheme } from '../theme/build.mjs';
 import { box, button, choices, early, header as bar, picker, tag } from '../theme/parts.mjs';
 import { fetchSources } from './sources.mjs';
@@ -208,9 +209,32 @@ page('/docs/', {
 // ---- Games ----
 const npm = Object.fromEntries(await Promise.all([...games.map(g => g.pkg.name), '@gaialabs/core', '@gaialabs/analysis'].map(async n => [n, await npmVersion(n)])));
 const exact = 'Byte-exact means that the map rebuilds the original ROM without a single changed byte.';
-const measures = `<ul><li><b>Mapped:</b> the share of the ROM with a type that says what it is.</li><li><b>Accuracy:</b> the share of that which something else supports, such as code that leads there.</li><li><b>Named:</b> the share of labels with a name of their own.</li></ul>`;
+const measures = `<ul><li><b>Mapped:</b> the share of the ROM with a type that says what it is.</li><li><b>Accuracy:</b> the share of that which something else supports, such as code that leads there.</li><li><b>Named:</b> the share of labels with a name of their own.</li><li><b>Documented:</b> the share of what is mapped whose routine, table or file has a name, a note of some length and, in code, comments. It measures how much is explained, not whether the explanations are right.</li></ul>`;
+const started = games.flatMap(g => g.regions.filter(r => r.metrics.stage !== 'setup').map(r => ({ g, r })));
+const says = text => `<div class="says">${text}</div>`;
+/** What each region of a game holds, kind by kind */
+function holds(g) {
+    const list = g.regions.filter(r => r.metrics.stage !== 'setup'), all = list.length ? list : g.regions.slice(0, 1), kinds = ORDER.filter(k => all.some(r => r.map.totals[k]));
+    return `${all.map(r => `<p><strong>${r.name}</strong></p>${mix(r.map, r.title)}`).join('')}
+${table(['Kind', ...all.flatMap(r => [`#${r.name}, bytes`, '#Share']), 'What it is'], kinds.map(k => [chip(k), ...all.flatMap(r => [num(r.map.totals[k]), r.map.totals[k] ? share(r.map.totals[k], r.map.size) : '']), says(KINDS[k].what)]), `What ${esc(g.title)} holds, counted from the map`)}
+${all.map(r => { const files = r.map.kinds.reduce((n, k) => n + k.files, 0), bytes = r.map.files.flatMap(x => x.items).filter(f => f.kind !== KIND.filler && f.kind !== KIND.mixed).reduce((n, f) => n + f.size, 0), packed = r.map.kinds.reduce((n, k) => n + k.packed, 0); return files ? `<p>${r.name}: ${packed ? `${share(packed, bytes)} of the bytes in asset files are packed, and unfold to more when the game runs` : 'no asset file is packed'}. ${r.map.totals[KIND.filler] ? `${num(r.map.totals[KIND.filler])} bytes are filler, which a patch can use.` : `No checked filler is marked yet${r.map.totals[KIND.mixed] ? `, but ${num(r.map.totals[KIND.mixed])} bytes look like it` : ''}.`}</p>` : ''; }).join('')}`;
+}
 const mib = n => `${n / 1048576} MiB`, hex = n => n.toString(16).toUpperCase().padStart(6, '0');
-page('/games/', { title: 'Games', section: 'Games', description: `Maps of ${games.length} SNES games: ${games.map(g => g.title).join(', ')}.`, body: `<div class="wrap page"><h1>Games</h1><p class="lead">Every cover is the game’s own map: one column for each 64 KiB of the ROM, coloured by what is stored there. The more colour, the more is mapped, and the stronger the colour, the more of it is supported by something else. ${exact} It says that nothing was lost, not that the map is right. So each region also has three numbers.</p>${measures}${legend}${games.map(g => game(g, { text: `<p>${mib(g.regions[0].map.size)}, ${num(g.regions[0].map.labels)} named labels${g.docs.length ? ` and ${num(g.docs.length)} ${g.docs.length === 1 ? 'page' : 'pages'} of notes` : ''}.</p>` })).join('')}${box('Note', '<p>No ROMs are provided. The games belong to their rights holders, and GaiaLabs is not affiliated with them.</p>')}</div>` });
+page('/games/', { title: 'Games', section: 'Games', description: `Maps of ${games.length} SNES games: ${games.map(g => g.title).join(', ')}.`, body: `<div class="wrap page"><h1>Games</h1><p class="lead">Every cover is the game’s own map: one column for each 64 KiB of the ROM, coloured by what is stored there. The more colour, the more is mapped, and the stronger the colour, the more of it is supported by something else. ${exact} It says that nothing was lost, not that the map is right. So each region also has four numbers.</p>${measures}${legend(...games.map(g => g.regions[0].map))}<p class="gl-actions">${button('What a game ROM is made of', 'quiet', '/games/contents/')}</p>${games.map(g => game(g, { text: `<p>${mib(g.regions[0].map.size)}, ${num(g.regions[0].map.labels)} named labels${g.docs.length ? ` and ${num(g.docs.length)} ${g.docs.length === 1 ? 'page' : 'pages'} of notes` : ''}.</p>` })).join('')}${box('Note', '<p>No ROMs are provided. The games belong to their rights holders, and GaiaLabs is not affiliated with them.</p>')}</div>` });
+
+{
+    const url = '/games/contents/', bars = started.filter(({ r }) => r.map.mapped > r.map.size / 2);
+    const range = k => { const list = bars.map(({ g, r }) => [100 * r.map.totals[k] / r.map.size, g, r]).filter(([n]) => n).sort((a, b) => b[0] - a[0]); return list.length ? `${share(list[0][2].map.totals[k], list[0][2].map.size)}, <a href="/games/${list[0][1].id}/">${esc(list[0][2].title)}</a>` : ''; };
+    const sum = k => bars.reduce((n, { r }) => n + r.map.totals[k], 0), size = bars.reduce((n, { r }) => n + r.map.size, 0);
+    page(url, {
+        title: 'What a game ROM is made of', section: 'Games', description: 'Every kind of data in the ROM of a SNES game: what it is, why it is there, and how much of it each game has.',
+        body: `<div class="wrap page">${crumbs([['/games/', 'Games']])}<h1>What a game ROM is made of</h1><p class="lead">A cartridge has no folders and no file names. It is one long row of bytes, and only the code of the game knows where each thing begins. A map finds that out again. These are the kinds of things in it.</p>
+<h2 id="games">Game by game</h2><p>Each bar is a whole ROM. Point at a part to see what it is. Here are the maps that cover more than half of their ROM; the numbers are on the page of each game.</p>${bars.map(({ g, r }) => `<p><a href="/games/${g.id}/">${esc(r.title)}</a>, ${mib(r.map.size)}</p>${mix(r.map, r.title)}`).join('')}${legend(...bars.map(({ r }) => r.map))}
+<h2 id="kinds">Kind by kind</h2><p>The type is the one that <a href="/docs/mapping/files-graphics-audio/#types">the kit has built in</a> for files. Kinds without one are parts of assembly files, where each game names its own types. The average is that of all bytes in the bars above.</p>
+${table(['Kind', 'What it is', 'Why it is there', 'Type', '#Average', 'Most of it'], ORDER.map(k => [chip(k), says(KINDS[k].what), says(KINDS[k].why), (KINDS[k].of ?? []).map(t => `<code>${t}</code>`).join(', '), sum(k) ? share(sum(k), size) : '', range(k)]))}
+<h2 id="why">Why it looks like this</h2><ul><li><b>Pictures take the most room,</b> even packed. The code that shows them is small beside them.</li><li><b>Much is stored in layers.</b> A room is tiles, a tile set, a tile map and a palette. Each layer is used many times, which saves far more than packing alone.</li><li><b>Banks shape everything.</b> The processor sees the ROM in pieces of 64 KiB, or half of that. What does not fit goes to another bank, and leaves filler behind.</li><li><b>Not understood is not the same as unused.</b> The game may need those bytes at some moment that nobody has looked at yet.</li></ul></div>`,
+    });
+}
 
 const COUNTRY = ['Japan', 'North America', 'Europe', 'Scandinavia', 'Finland', 'Denmark', 'France', 'Netherlands', 'Spain', 'Germany', 'Italy', 'China', 'Indonesia', 'South Korea', 'Common', 'Canada', 'Brazil', 'Australia'];
 /** What the header of a ROM says, as game.json and config.json have it */
@@ -230,18 +254,23 @@ function progressPage(g, r) {
     docPage(url, {
         title: `${r.title}: progress of the map`, menu: gameMenu(g, url), section: 'Games', trail: [['/games/', 'Games'], [`/games/${g.id}/`, g.title]],
         description: `How much of ${r.title} is mapped, supported and explained, group by group.`,
-        html: `<p>Measured on ${day(m.date)}${stale ? '; the map has changed since' : ''}. None of these numbers alone says that a map is finished.</p>${mapSvg(r.map, `Map of the ${r.title} ROM: strong colours are supported by something else, faint ones only typed, outlined ones disputed`)}${legend}
+        html: `<p>Measured on ${day(m.date)}${stale ? '; the map has changed since' : ''}. None of these numbers alone says that a map is finished.</p>${mapSvg(r.map, `Map of the ${r.title} ROM: strong colours are supported by something else, faint ones only typed, outlined ones disputed`)}${legend(r.map)}
 ${table(['Measure', '#Share', 'What it counts'], [
             ['Mapped', share(m.mapped.bytes, m.mapped.of), `${num(m.mapped.bytes)} of ${num(m.mapped.of)} bytes have a type that says what they are`],
-            ['Accuracy', share(v.bytes, m.mapped.bytes), `Of those, ${num(v.bytes)} bytes are supported: ${num(v.byReference)} by code or data that leads to them, ${num(v.byTrace)} by a trace of the running game, ${num(v.byCheck)} by what they hold, ${num(v.byReview)} by a review. ${num(v.disputed)} are disputed`],
+            ['Accuracy', share(v.bytes, m.mapped.bytes), `Of those, ${num(v.bytes)} bytes are supported: ${num(v.byReference)} by code or data that leads to them, ${num(v.byTrace)} by a trace of the running game, ${num(v.byCheck)} by what they hold, ${num(v.byReview)} by a review${v.byTwin ? `, ${num(v.byTwin)} by the same bytes or code in another region of the game` : ''}. ${num(v.disputed)} are disputed`],
             ['Named', share(d.named.labels, d.named.of), `${of(d.named.labels, d.named.of)} labels have a name of their own`],
-            ['Described', share(d.described.routines, d.described.ofRoutines), `${of(d.described.routines, d.described.ofRoutines)} routines and ${of(d.described.blocks, d.described.ofBlocks)} blocks have a note`],
+            ...(typeof d.of === 'number' ? [['Documented', share(d.bytes, d.of), `${num(d.bytes)} of ${num(d.of)} mapped bytes are in a routine, table or file with a name of its own, a note of ${d.rule.noteWords} words or more and, in a routine of more than ${d.rule.commentFrom} instructions, a comment for each ${d.rule.commentEvery}: ${of(d.units, d.ofUnits)} units. It counts names, notes and comments, not whether they are right`],
+                ['Documented, code', share(d.code.bytes, d.code.of), `${num(d.code.bytes)} of ${num(d.code.of)} bytes of code`], ['Documented, data', share(d.data.bytes, d.data.of), `${num(d.data.bytes)} of ${num(d.data.of)} bytes of tables, text and files`]] : []),
+            ['Described', share(d.described.routines, d.described.ofRoutines), `${of(d.described.routines, d.described.ofRoutines)} routines and ${of(d.described.blocks, d.described.ofBlocks)} blocks have a note of any length`],
             ['Reviewed', share(d.reviewed.bytes, m.mapped.bytes), `${num(d.reviewed.people)} bytes were read by people, ${num(d.reviewed.agents)} by AI agents`],
         ])}
-<h2 id="groups">Group by group</h2><p>First the groups with the most references to labels without a name: a name helps most there.</p>${table(['Group', '#Unnamed references', '#Bytes', '#Mapped', '#Accuracy', '#Named', '#Routines with notes', '#Reviewed parts'], groups.map(([name, x]) => [esc(name.replaceAll('_', ' ') || 'other'), num(x.unnamedRefs), num(x.bytes), share(x.mapped, x.bytes), share(x.verified, x.bytes), of(x.named, x.of), of(x.noted, x.routines), of(x.reviewed, x.parts)]))}
+${d.missing ? `<h2 id="missing">What the documentation lacks</h2><p>${num(d.ofUnits - d.units)} units are not documented yet. One can lack several of these.</p>${table(['Lacks', '#Units'], [['A name of its own', num(d.missing.name)], ['Only the name', num(d.onlyName ?? 0)], ['Any note', num(d.missing.note)], ['A longer note', num(d.missing.thinNote)], ['Comments in the code', num(d.missing.comments)]])}` : ''}
+<h2 id="groups">Group by group</h2><p>First the groups with the most references to labels without a name: a name helps most there.</p>${table(['Group', '#Unnamed references', '#Bytes', '#Mapped', '#Accuracy', '#Named', '#Documented', '#Routines with notes', '#Reviewed parts'], groups.map(([name, x]) => [esc(name.replaceAll('_', ' ') || 'other'), num(x.unnamedRefs), num(x.bytes), share(x.mapped, x.bytes), share(x.verified, x.bytes), of(x.named, x.of), x.documented === undefined ? '' : share(x.documented, x.mapped), of(x.noted, x.routines), of(x.reviewed, x.parts)]))}
 ${m.agreement ? `<h2 id="agreement">Names shared with ${esc(g.regions.find(o => o.key === m.agreement.with)?.name ?? m.agreement.with)}</h2><p>${num(m.agreement.shared)} names are in both maps.${m.lists.conflicts.length ? '' : ' All of them mean the same.'}</p>${m.lists.conflicts.length ? table(['Name', 'What differs'], m.lists.conflicts.map(c => [`<code>${esc(c.name)}</code>`, esc(c.why)])) : ''}` : ''}
 ${list('disputed', 'Disputed', 'The bytes speak against the type here.', m.lists.disputed, ['Name', '#Start', '#Bytes', 'Why'], f => [...place(f), esc(f.why)])}
 ${list('unfit', 'Does not fit', 'Something leads here, but the range or the type is not quite right.', m.lists.unfit, ['Name', '#Start', '#Bytes', 'Why'], f => [...place(f), esc(f.why)])}
+${list('undocumented', 'Not documented', 'Routines, tables and files without a name, a note above the floor or their comments, the largest first. Each says what it lacks.', m.lists.undocumented ?? [], ['Name', '#Start', '#Bytes', 'Lacks'], f => [...place(f), esc(f.why)], (m.documented.ofUnits ?? 0) - (m.documented.units ?? 0))}
+${list('thin', 'Thin notes', 'These lack only a longer note: the note is short, says little more than the name, or repeats a template.', m.lists.thinNotes ?? [], ['Name', '#Start', '#Bytes', 'Why'], f => [...place(f), esc(f.why)], m.documented.thin ?? 0)}
 ${list('unreferenced', 'Nothing refers to it', 'Typed data without a known use, the largest first. Mostly the map lacks a link, not the data a use.', m.lists.unreferencedData, ['Name', '#Start', '#Bytes'], place, m.unreferenced.places)}`,
     });
 }
@@ -250,7 +279,7 @@ for (const g of games) {
     const main = g.regions[0], url = `/games/${g.id}/`, version = npm[g.pkg.name], related = projects.filter(p => p.games?.includes(g.id));
     const testText = r => ({ pass: `Passes${r.released === 'pass' ? `, also in the release of ${day(g.report.date)}` : ''}`, fail: 'Does not pass yet', unknown: 'Not tested yet' })[r.test];
     const of = s => s ? share(...s) : 'Unknown';
-    const progressRow = r => { const m = r.metrics, setup = m.stage === 'setup'; return [hasProgress(r) ? `<a href="${progressUrl(g, r)}">${esc(r.title)}</a>` : esc(r.title), stageOf(r), testText(r), ...(setup ? ['', '', '', ''] : [of(m.mapped), of(m.accuracy), of(m.named), of(m.described)]), m.report ? day(m.changed) : '', setup || !m.report ? '' : trend(m)]; };
+    const progressRow = r => { const m = r.metrics, setup = m.stage === 'setup'; return [hasProgress(r) ? `<a href="${progressUrl(g, r)}">${esc(r.title)}</a>` : esc(r.title), stageOf(r), testText(r), ...(setup ? ['', '', '', ''] : [of(m.mapped), of(m.accuracy), of(m.named), of(m.documented)]), m.report ? day(m.changed) : '', setup || !m.report ? '' : trend(m)]; };
     /** What a reader should know about the numbers of a region */
     const notes = r => { const m = r.metrics, a = m.report?.agreement; return [
         m.stale && `<p>${esc(r.title)}: measured on ${day(m.report.date)}; the map has changed since.</p>`,
@@ -261,9 +290,9 @@ for (const g of games) {
     page(url, {
         title: g.title, section: 'Games', description: `Map of ${g.regions.map(r => r.title).join(' and ')} for GaiaLabs: regions, state, version and documentation.`,
         body: `<div class="wrap page">${crumbs([['/games/', 'Games']])}${game(g, { head: true, text: g.state ? inline(g.state, join(g.dir, 'README.md')) : '', label: `Map of the ${main.title} ROM: ${main.map.size / 65536} banks, coloured by what they hold. The table below has the numbers.` })}
-${table(['Kind', '#Bytes', '#Share'], [...KINDS.keys()].slice(1).concat(0).map(k => [`<i class="k-${KINDS[k][0]}"></i>${KINDS[k][1]}`, num(main.map.totals[k]), `${(100 * main.map.totals[k] / main.map.size).toFixed(1)}%`]), `What ${esc(main.title)} holds, counted from the map`)}
-<h2 id="regions">Regions</h2><p>Mapped is a share of the ROM, accuracy a share of what is mapped, named a share of the labels, described a share of the routines. In the trend, the line is what is mapped and the dashed line what is verified.</p>${table(['ROM', 'Stage', 'Byte-exact test', '#Mapped', '#Accuracy', '#Named', '#Described', 'Last changed', 'Trend'], g.regions.map(progressRow))}${g.regions.map(notes).join('')}
-<h2 id="roms">ROMs</h2>${table(['ROM', '#Size', '#Assembly files', '#Assets', '#Labels', 'CRC-32', 'Checksum in the header', 'SHA-1'], g.regions.map(r => [`<a href="/games/${g.id}/map/${r.key}/">${esc(r.title)}</a>`, mib(r.rom?.size ?? r.map.size), num(r.map.blocks.reduce((n, x) => n + x.items.length, 0)), num(r.map.files.reduce((n, x) => n + x.items.length, 0)), num(r.map.labels), r.rom ? `<code>${r.rom.crc32}</code>` : '', r.rom ? `<code>${r.rom.checksum}</code>, ${r.rom.checksumMatches ? 'matches' : 'does not match'}` : '', `<code>${r.sha1}</code>`]))}
+<h2 id="contents">What is in it</h2>${holds(g)}<p><a href="/games/contents/">Why a ROM has all this, and how the games compare</a></p>
+<h2 id="regions">Regions</h2><p>Mapped is a share of the ROM, accuracy a share of what is mapped, named a share of the labels. Documented is a share of what is mapped: the bytes whose routine, table or file has a name of its own, a note of 15 words or more and, in code, a comment for each few instructions. It measures how much of the map is explained by names, notes and comments, not whether they are correct. In the trend, the line is what is mapped and the dashed line what is verified.</p>${table(['ROM', 'Stage', 'Byte-exact test', '#Mapped', '#Accuracy', '#Named', '#Documented', 'Last changed', 'Trend'], g.regions.map(progressRow))}${g.regions.map(notes).join('')}
+<h2 id="roms">ROMs</h2>${table(['ROM', '#Size', '#Assembly files', '#Assets', '#Labels', 'Explore', 'CRC-32', 'Checksum in the header', 'SHA-1'], g.regions.map(r => [`<a href="/games/${g.id}/map/${r.key}/">${esc(r.title)}</a>`, mib(r.rom?.size ?? r.map.size), num(r.map.blocks.reduce((n, x) => n + x.items.length, 0)), num(r.map.files.reduce((n, x) => n + x.items.length, 0)), num(r.map.labels), r.metrics.stage === 'setup' ? '' : external(exploreUrl(g, r), 'Open in the explorer'), r.rom ? `<code>${r.rom.crc32}</code>` : '', r.rom ? `<code>${r.rom.checksum}</code>, ${r.rom.checksumMatches ? 'matches' : 'does not match'}` : '', `<code>${r.sha1}</code>`]))}
 ${g.regions.filter(r => r.extends).map(r => `<p>${esc(r.title)} builds on the ${g.regions.find(o => o.key === r.extends).name} map: it shares settings and record layouts with it. The table counts only what is mapped for each ROM itself.</p>`).join('')}
 ${g.about ? inline(g.about, join(g.dir, 'README.md')) : ''}
 <h2 id="docs">Documentation</h2>${g.docs.length ? `<p><a href="/games/${g.id}/docs/">Read the ${esc(g.title)} docs</a>: ${num(g.docs.length)} ${g.docs.length === 1 ? 'page' : 'pages'}.</p>` : '<p>There are no docs for this game yet.</p>'}
@@ -275,12 +304,12 @@ ${box('Note', `<p>No ROM is provided. ${esc(g.regions.map(r => r.title.replace(/
     });
     for (const r of g.regions.filter(hasProgress)) progressPage(g, r);
     for (const r of g.regions) {
-        const own = `/games/${g.id}/map/${r.key}/`, kind = k => `<i class="k-${KINDS[k][0]}"></i>${k ? KINDS[k][1] : 'Not mapped, or filler'}`;
+        const own = `/games/${g.id}/map/${r.key}/`, MOST = 6;
         const group = (title, items, head, row) => `<details><summary>${esc(title.replaceAll('_', ' '))} (${num(items.length)})</summary>${table(head, items.sort((a, b) => a.start - b.start).map(row))}</details>`;
         docPage(own, {
             title: `${r.title}: ROM contents`, menu: gameMenu(g, own), section: 'Games', trail: [['/games/', 'Games'], [`/games/${g.id}/`, g.title]],
             description: `Every assembly file and asset in the map of ${r.title}, with its place in the ROM.`,
-            html: `<p>What the map says about this ROM. Offsets are positions in the ROM file, in hexadecimal; the end is not included.</p>${mapSvg(r.map, `Map of the ${r.title} ROM`)}${legend}<h2 id="assembly">Assembly files</h2>${r.map.blocks.map(b => group(b.group, b.items, ['Name', '#Start', '#End', '#Bytes', '#Parts', 'Mostly'], x => [`<code>${esc(x.name)}</code>`, hex(x.start), hex(x.end), num(x.size), num(x.parts.length), kind(x.kind)])).join('') || '<p>None yet.</p>'}<h2 id="assets">Assets</h2>${r.map.files.map(f => group(f.group || 'other', f.items, ['Name', '#Start', '#End', '#Bytes', 'Type'], x => [`<code>${esc(x.name)}</code>`, hex(x.start), hex(x.end), num(x.size), `<code>${esc(x.type)}</code>${x.compressed ? ', packed' : ''}`])).join('') || '<p>None yet.</p>'}`,
+            html: `<p>What the map says about this ROM. Offsets are positions in the ROM file, in hexadecimal; the end is not included.</p>${r.metrics.stage === 'setup' ? '' : `<p class="gl-actions">${button('Explore your ROM', 'small', exploreUrl(g, r))}</p><p class="fine">The explorer opens your own copy in the browser and shows this map on it, down to single bytes. Nothing is uploaded.</p>`}${mapSvg(r.map, `Map of the ${r.title} ROM`)}${legend(r.map)}<h2 id="kinds">Kind by kind</h2><p>The types are the names that the map uses, the largest first. Packed is the share of the bytes in asset files that the game has to unpack.</p>${mix(r.map, r.title)}${table(['Kind', '#Bytes', '#Share', '#Asset files', '#Packed', 'Types'], ORDER.filter(k => r.map.totals[k]).map(k => { const { files, packed, types } = r.map.kinds[k], bytes = r.map.files.flatMap(x => x.items).filter(f => f.kind === k).reduce((n, f) => n + f.size, 0); return [chip(k), num(r.map.totals[k]), share(r.map.totals[k], r.map.size), files ? num(files) : '', packed ? share(packed, bytes) : '', types.slice(0, MOST).map(([name, n]) => `<code>${esc(name)}</code> ${num(n)}`).join(', ') + (types.length > MOST ? ` and ${num(types.length - MOST)} more` : '')]; }))}<h2 id="assembly">Assembly files</h2>${r.map.blocks.map(b => group(b.group, b.items, ['Name', '#Start', '#End', '#Bytes', '#Parts', 'Mostly'], x => [`<code>${esc(x.name)}</code>`, hex(x.start), hex(x.end), num(x.size), num(x.parts.length), chip(x.kind)])).join('') || '<p>None yet.</p>'}<h2 id="assets">Assets</h2>${r.map.files.map(f => group(f.group || 'other', f.items, ['Name', '#Start', '#End', '#Bytes', 'Kind', 'Type'], x => [`<code>${esc(x.name)}</code>`, hex(x.start), hex(x.end), num(x.size), chip(x.kind), `<code>${esc(x.type)}</code>${x.packed ? ', packed' : ''}`])).join('') || '<p>None yet.</p>'}`,
         });
     }
 }
@@ -317,11 +346,11 @@ page('/projects/', {
 const cover = games.find(g => g.id === 'iog') ?? games[0];
 page('/', {
     title: site.name, section: 'About',
-    body: `<section class="landing gl-deep" aria-labelledby="top"><div class="wrap"><div><h1 id="top">Take a SNES game apart.<br> Put it back together.</h1>
+    body: `<section class="landing gl-deep" aria-labelledby="top"><div class="wrap"><h1 id="top">Take a SNES game apart.<br> Put it back together.</h1>
 <p>GaiaLabs makes open-source tools that turn your own ROM into readable assembly, text and graphics, and build a working ROM from them again.</p>
-<p class="gl-actions">${button('Browse the games', '', '/games/')}${button('Get started', 'quiet', '/docs/getting-started/')}</p></div>${pile(games.filter(g => g !== cover).slice(0, 3))}</div>
+<p class="gl-actions">${button('Browse the games', '', '/games/')}${button('Get started', 'quiet', '/docs/getting-started/')}</p></div>
 ${mapSvg(cover.regions[0].map, `Map of the ${cover.title} ROM: every column is a bank of 64 KiB, coloured by what it holds`, { byBank: true })}
-<div class="wrap">${legend}<p class="fine">This is ${esc(cover.title)}: one column for each 64 KiB bank, drawn from its map in gaia-games.</p></div></section>
+<div class="wrap">${legend(cover.regions[0].map)}<p class="fine">This is ${esc(cover.title)}: one column for each 64 KiB bank, drawn from its map in gaia-games. <a href="/games/contents/">What the colours mean</a></p></div></section>
 <section class="wrap band"><h2>What you can do</h2>${cards([
     ['/projects/illusion-of-gaia-retranslated/', 'Play', 'Build Illusion of Gaia: Retranslated in your browser, from your own ROM.', { picture: icon('play', 'gfx') }],
     ['https://translate.gaia.studio/', 'Translate', 'Suggest wording, vote and discuss, line by line, on Gaia Translate.', { picture: icon('speech', 'sound') }],
@@ -357,6 +386,8 @@ if (errors.length) throw new Error(errors.join('\n'));
 await index.writeFiles({ outputPath: join(dist, 'pagefind') });
 await close();
 
+// The pages count the kinds themselves, so they must agree with the report about what is mapped
+for (const { g, r } of started) { const m = r.metrics; if (m.report && !m.stale && m.report.mapped.bytes !== r.map.mapped) warnings.push(`${g.id} ${r.key}: ${r.map.mapped} bytes are mapped by lib/kinds.mjs, ${m.report.mapped.bytes} by the report`); }
 for (const w of new Set(warnings)) console.warn(`! ${w}`);
 console.log(`${written.length} pages, ${page_count} searchable, ${docs.reduce((n, d) => n + d.left, 0)} quotes left out`);
 for (const s of Object.values(sources)) console.log(`  ${s.repo} ${s.commit}`);

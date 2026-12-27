@@ -1,14 +1,14 @@
 // Parts that only this site has. The shared ones are in theme/parts.mjs.
 import { button, cartridge, meters, tag } from '../../theme/parts.mjs';
 import { mapSvg } from './games.mjs';
-import { day, esc, share } from './util.mjs';
+import { day, esc, exploreUrl, share } from './util.mjs';
 
 const SETUP = 'Set up, mapping not started';
 export const stageOf = r => r.metrics.stage === 'setup' ? SETUP : 'Started';
 export const regionTags = g => `<span class="tags">${g.regions.map(r => r.metrics.stage === 'setup' ? tag(`${r.name}: set up`) : r.test === 'pass' ? tag(`${r.name}: byte-exact`, 'ok') : tag(`${r.name}: started`, 'open')).join('')}</span>`;
 /** One row for each region: its name, its stage, how far it is, and when a number last changed. A region that is only set up has no meters */
 export const progress = g => g.regions.map(r => {
-    const m = r.metrics, known = [['Mapped', m.mapped], ['Accuracy', m.accuracy], ['Named', m.named]].filter(([, s]) => s);
+    const m = r.metrics, known = [['Mapped', m.mapped], ['Accuracy', m.accuracy], ['Named', m.named], ['Documented', m.documented]].filter(([, s]) => s);
     return `<div class="progress"><p><strong>${r.name}</strong> ${m.stage === 'setup' ? SETUP : 'Started'}${m.report ? `<span class="fine">Last changed ${day(m.changed)}</span>` : '<span class="fine">Counted from the map alone, not measured yet</span>'}</p>${m.stage === 'setup' ? '' : meters(known.map(([name, [part, of]]) => [`${name} ${share(part, of)}`, of ? 100 * part / of : 0]))}</div>`;
 }).join('');
 /** The last 30 entries of the history: Mapped as a line, verified bytes of the ROM as a dashed one */
@@ -23,7 +23,7 @@ export const covers = games => `<ul class="covers">${games.map(g => `<li>${cover
 /** One game with its cover: an entry of the game list, or with `head` the top of its own page */
 export function game(g, { head, text = '', label = `Map of the ${g.title} ROM, coloured by what it holds` }) {
     const docs = g.docs.length ? `/games/${g.id}/docs/` : '', main = head ? button('ROM contents', '', `/games/${g.id}/map/${g.regions[0].key}/`) : button('Open the map', 'sea', `/games/${g.id}/`), h = head ? 1 : 2;
-    return `<${head ? 'header' : 'article'} class="entry"><div><h${h}>${esc(g.title)}</h${h}>${text}${progress(g)}<p class="gl-actions">${main}${docs && button('Read the docs', 'quiet', docs)}</p></div>
+    return `<${head ? 'header' : 'article'} class="entry"><div><h${h}>${esc(g.title)}</h${h}>${text}${progress(g)}<p class="gl-actions">${main}${head ? button('Explore your ROM', 'quiet', exploreUrl(g, g.regions[0])) : ''}${docs && button('Read the docs', 'quiet', docs)}</p></div>
 ${cartridge(mapSvg(g.regions[0].map, label), regionTags(g))}</${head ? 'header' : 'article'}>`;
 }
 
@@ -49,5 +49,3 @@ export function icon(name, kind) {
 export const cards = (list, width) => `<ul class="cards"${width ? ` style="--card:${width}"` : ''}>${list.map(card => `<li>${card}</li>`).join('')}</ul>`;
 /** A card that is one link */
 export const linkCard = (href, title, text, { picture = '', level = 3 } = {}) => `<a class="gl-card" href="${href}">${picture}<h${level}>${title}</h${level}><p>${text}</p></a>`;
-/** Three covers on a pile, for the look of the landing page only */
-export const pile = games => `<div class="stack" aria-hidden="true">${games.map(g => cartridge(mapSvg(g.regions[0].map), `<strong>${esc(g.title)}</strong>`)).join('')}</div>`;
