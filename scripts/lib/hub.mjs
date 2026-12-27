@@ -8,7 +8,7 @@ export const stageOf = r => r.metrics.stage === 'setup' ? SETUP : 'Started';
 export const regionTags = g => `<span class="tags">${g.regions.map(r => r.metrics.stage === 'setup' ? tag(`${r.name}: set up`) : r.test === 'pass' ? tag(`${r.name}: byte-exact`, 'ok') : tag(`${r.name}: started`, 'open')).join('')}</span>`;
 /** One row for each region: its name, its stage, how far it is, and when a number last changed. A region that is only set up has no meters */
 export const progress = g => g.regions.map(r => {
-    const m = r.metrics, known = [['Mapped', m.mapped], ['Accuracy', m.accuracy], ['Named', m.named]].filter(([, s]) => s);
+    const m = r.metrics, known = [['Mapped', m.mapped], ['Accuracy', m.accuracy], ['Named', m.named], ['Documented', m.documented]].filter(([, s]) => s);
     return `<div class="progress"><p><strong>${r.name}</strong> ${m.stage === 'setup' ? SETUP : 'Started'}${m.report ? `<span class="fine">Last changed ${day(m.changed)}</span>` : '<span class="fine">Counted from the map alone, not measured yet</span>'}</p>${m.stage === 'setup' ? '' : meters(known.map(([name, [part, of]]) => [`${name} ${share(part, of)}`, of ? 100 * part / of : 0]))}</div>`;
 }).join('');
 /** The last 30 entries of the history: Mapped as a line, verified bytes of the ROM as a dashed one */

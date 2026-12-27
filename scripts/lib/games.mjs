@@ -56,6 +56,8 @@ function readMetrics(root, id, key, map, folder) {
     return {
         report, history, stale: folder !== null && report.folder !== folder, stage: report.stage, changed: history.at(-1)?.date ?? report.date,
         mapped: [m.bytes, m.of], accuracy: [v.bytes, m.bytes], named: [named.labels, named.of], described: [described.routines, described.ofRoutines],
+        // reports of format 2 on: bytes in units with a name, a note and comments. Older ones do not know it
+        documented: typeof report.documented.of === 'number' ? [report.documented.bytes, report.documented.of] : null,
     };
 }
 
