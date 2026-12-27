@@ -29,6 +29,8 @@ GAIA_GAMES=../gaia-games GAIA_KIT=../gaia-kit npm run build
 | `static-guides/` | Files of the two old style guides, only in local builds |
 | `scripts/` | The build: `build.mjs` makes the pages, `lib/` reads the sources |
 
+What a ROM holds is counted by kind: `scripts/lib/kinds.mjs` has one for each built-in file type of `@gaialabs/core`, and those that blocks hold. For a new one, add an entry there, its colour in `theme/tokens.mjs` and its class in `static/hub.css`. The build warns when these counts and a report in `metrics/` of gaia-games disagree about what is mapped.
+
 ## Style guide
 
 `/design/` is the style guide: what the look is, when to use which part, and how another site takes it over. It is made by `scripts/lib/design.mjs`. The shared parts are in `theme/parts.mjs`, those of this site in `scripts/lib/hub.mjs`.
@@ -62,7 +64,7 @@ A pick is an attribute of `<html>`, such as `data-theme="harbor"`. The text font
 
 - Every fact comes from a repository or a live page. Planned work is called planned.
 - No ROMs, extracted graphics, music, script text or screenshots of games. The build leaves out longer quotes in the game docs (`withoutQuotes` in `scripts/lib/markdown.mjs`), because they are lines of a game or of a guide.
-- `/ide`, `/mapper`, `/spriter` and the names of other repositories stay free: GitHub serves those repositories at these addresses. `npm run check` fails when a page takes one.
+- `/explore`, `/ide`, `/mapper`, `/spriter` and the names of other repositories stay free: GitHub serves those repositories at these addresses. `npm run check` fails when a page takes one.
 
 ## Publishing
 

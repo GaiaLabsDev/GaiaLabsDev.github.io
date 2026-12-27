@@ -16,5 +16,7 @@ export function walk(dir, base = dir) {
 }
 export const REGION = { us: 'USA', jp: 'Japan', eu: 'Europe' };
 export const regionName = id => REGION[id] ?? id.toUpperCase();
+/** The ROM explorer, with the map of this region named: it asks for that ROM. Without a region its start page */
+export const exploreUrl = (g, r) => `${json(join(import.meta.dirname, '../../content/site.json')).links.explore}${r ? `#${g.id}/${r.key}` : ''}`;
 export const external = (href, text) => `<a href="${esc(href)}">${text}</a>`;
 export const table = (head, rows, caption = '') => `<div class="scroll"><table>${caption && `<caption>${caption}</caption>`}<thead><tr>${head.map(h => `<th scope="col"${h.startsWith('#') ? ' class="n"' : ''}>${h.replace(/^#/, '')}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${head[i].startsWith('#') ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;

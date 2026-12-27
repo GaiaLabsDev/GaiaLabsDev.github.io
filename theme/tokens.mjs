@@ -7,6 +7,9 @@ const harbor = {
     good: '#0b6047', 'good-soft': '#cfeadd', warn: '#6b4800', 'warn-soft': '#ffe7a8', bad: '#992a11', 'bad-soft': '#fbdcd2',
     'ok-bg': '#08543c', 'ok-ink': '#d9f3e8', 'open-bg': '#ffdc80', 'open-ink': '#4a3300', 'stop-bg': '#8f2a12', 'stop-ink': '#ffe5dc',
     'kind-code': '#0a86dd', 'kind-gfx': '#ffc61a', 'kind-sound': '#f2663f', 'kind-text': '#17a77b', 'kind-data': '#6f9cc2', 'kind-raw': '#c5d7e6',
+    // One hue for each family: drawing yellow to brown, sound red. Chosen with a search so that any two differ as much as they can, also for colour-blind readers
+    'kind-script': '#7541d1', 'kind-sprite': '#befe72', 'kind-tileset': '#63521a', 'kind-tilemap': '#b25b00', 'kind-screen': '#f1b088', 'kind-palette': '#f79df9', 'kind-music': '#c10049', 'kind-spc': '#75022c',
+    'kind-other': '#5bd8b3', 'kind-filler': '#787979', 'kind-unknown': '#b0a6c7', 'kind-mixed': '#a8a39b', 'kind-header': '#14324f',
 };
 const night = {
     ...harbor, bg: '#0a1a2d', raised: '#11263e', soft: '#1a3350', warm: '#2b2713', ink: '#eaf3fb', dim: '#a5bbd0', line: '#28425e',
@@ -15,7 +18,7 @@ const night = {
     'ink-face': '#eaf3fb', 'ink-text': '#07294a', shell: '#123d66', 'shell-shade': '#050f1c',
     good: '#7fe3bf', 'good-soft': '#0d4030', warn: '#ffd86b', 'warn-soft': '#4a3805', bad: '#ffb8a5', 'bad-soft': '#5e2213',
     'ok-bg': '#0d4030', 'ok-ink': '#a5efd2', 'open-bg': '#4a3805', 'open-ink': '#ffe08a', 'stop-bg': '#5e2213', 'stop-ink': '#ffc9b8',
-    'kind-data': '#5f86a8', 'kind-raw': '#1d3550',
+    'kind-data': '#5f86a8', 'kind-raw': '#1d3550', 'kind-unknown': '#3a628a', 'kind-mixed': '#4d5358', 'kind-header': '#eaf3fb',
 };
 export const THEMES = {
     harbor: { name: 'Harbor', scheme: 'light', note: 'The standard. A navy bar over a page of mist, with a sky line between them.', colours: harbor },
@@ -33,7 +36,7 @@ export const DEEP = { ...night, bg: '#07294a', raised: '#0d3761', soft: '#15446f
 export const FIXED = {
     navy: '#07294a', gold: '#ffc61a', 'gold-lit': '#ffe48a', 'gold-press': '#dc9e00', 'gold-ink': '#0b2038', 'on-dark': '#ffffff',
     sea: '#0873bf', 'sea-lit': '#0a67a8', 'sea-press': '#064f8c', land: '#0d7a58', 'land-lit': '#0b6b4d', 'land-press': '#08543c', ember: '#b8391c', 'ember-lit': '#a43217', 'ember-press': '#8f2a12',
-    'shell-soft': '#1c4d7c', 'shell-raw': '#123d66', 'shell-data': '#6f9cc2', 'window-gap': '#0a1a2d', 'window-edge': '#0a86dd', scrim: '#050f1cb8', 'scrim-line': '#050f1c33',
+    'shell-soft': '#1c4d7c', 'shell-raw': '#123d66', 'shell-data': '#6f9cc2', 'shell-unknown': '#3a628a', 'shell-mixed': '#4d5358', 'window-gap': '#0a1a2d', 'window-edge': '#0a86dd', scrim: '#050f1cb8', 'scrim-line': '#050f1c33',
 };
 
 /** The logo in the colours called Dawn. The word is light on dark, navy on light */
