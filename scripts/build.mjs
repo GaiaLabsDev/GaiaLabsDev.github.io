@@ -2,6 +2,7 @@
 // The docs and game pages are made from `main` of gaia-games and gaia-kit (sources.mjs), the other pages from content/.
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { address } from './lib/address.mjs';
 import { listExports } from './lib/api.mjs';
 import { outsideBar, siteHeader, THEMES } from './lib/components.mjs';
 import { design } from './lib/design.mjs';
@@ -341,6 +342,9 @@ page('/projects/', {
 <h3>On npm</h3>${table(['Package', 'Version'], ['@gaialabs/core', '@gaialabs/analysis'].map(n => [external(`https://www.npmjs.com/package/${n}`, `<code>${n}</code>`), esc(npm[n] ?? 'Unknown')]))}
 <h2 id="planned">Planned</h2><p>These do not exist yet.</p>${projectCards('planned')}</div>`,
 });
+
+// ---- Tools that are part of this site ----
+address({ page, crumbs, games });
 
 // ---- Home, search, 404 ----
 const cover = games.find(g => g.id === 'iog') ?? games[0];

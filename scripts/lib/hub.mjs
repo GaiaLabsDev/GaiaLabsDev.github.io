@@ -39,6 +39,7 @@ const ICONS = {
     tiles: '###.ooo.###|###.ooo.###|###.ooo.###|...........|ooo.###.ooo|ooo.###.ooo|ooo.###.ooo|...........|###.ooo.###|###.ooo.###|###.ooo.###',
     figure: '....####....|...######...|...#oooo#...|...oooooo...|....oooo....|..########..|.##.####.##.|.oo.####.oo.|....####....|....#..#....|...##..##...|...##..##...',
     listing: '############|#o#o########|############|#o###oooooo#|#oooooooooo#|#oo####oooo#|#oooooooooo#|#oo##o###oo#|#oooooooooo#|############',
+    swap: '.......##...|.......####.|###########.|############|###########.|.......####.|.......##...|............|...oo.......|.oooo.......|.ooooooooooo|oooooooooooo|.ooooooooooo|.oooo.......|...oo.......',
     picture: '############|#oooooooooo#|#oooooo##oo#|#oooooo##oo#|#oo#ooooooo#|#o###ooo#oo#|######o###o#|############|############',
 };
 /** @param kind colour behind it, a key of KINDS */

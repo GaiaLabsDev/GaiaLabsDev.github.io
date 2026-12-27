@@ -45,6 +45,11 @@
     "summary": "Open your own ROM and fly over the whole cartridge, from its banks down to single bytes, with the names and notes of our maps. The ROM stays on your device."
   },
   {
+    "id": "address", "kind": "tool", "title": "SNES address map", "status": "Live", "tone": "ok", "icon": ["swap", "other"], "repo": "GaiaLabsDev/GaiaLabsDev.github.io", "license": "MIT",
+    "link": { "text": "Open the address map", "href": "/address/" },
+    "summary": "Turn a file offset into a SNES address and back, see every mirror on a map of all 256 banks, and make or read Game Genie and Pro Action Replay codes."
+  },
+  {
     "id": "gaia-translate", "kind": "tool", "title": "Gaia Translate", "status": "Live, for Robotrek", "tone": "ok", "icon": ["speech", "sound"], "repo": "Azarem/gaia-translate", "games": ["robotrek"], "license": "GPL-3.0-or-later",
     "link": { "text": "Open Gaia Translate", "href": "https://translate.gaia.studio/" },
     "summary": "A site where a community translates a game together: suggest wording for each line, vote, discuss, and publish a language to the retranslation project."
