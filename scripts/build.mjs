@@ -1,6 +1,7 @@
 // Builds the site into dist/: npm run build
 // The docs and game pages are made from `main` of gaia-games and gaia-kit (sources.mjs), the other pages from content/.
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { address } from './lib/address.mjs';
 import { listExports } from './lib/api.mjs';
@@ -14,9 +15,10 @@ import { latestRelease, manifest, npmVersion } from './lib/remote.mjs';
 import { OLD_GUIDES } from './lib/options.mjs';
 import { styleGuide } from './lib/styleguide.mjs';
 import { styleGuide2 } from './lib/styleguide2.mjs';
-import { day, esc, exploreUrl, external, json, num, read, share, table, walk } from './lib/util.mjs';
+import { day, esc, exploreUrl, external, json, num, pngSize, read, share, table, walk } from './lib/util.mjs';
 import { buildTheme } from '../theme/build.mjs';
 import { box, button, choices, early, header as bar, picker, tag } from '../theme/parts.mjs';
+import { FIXED } from '../theme/tokens.mjs';
 import { fetchSources } from './sources.mjs';
 
 const root = join(import.meta.dirname, '..'), dist = join(root, 'dist');
@@ -65,6 +67,14 @@ const written = [];
 const NAV = [['/games/', 'Games'], ['/docs/', 'Docs'], ['/projects/', 'Projects'], ['/about/', 'About'], ['/support/', 'Support'], ['/search/', 'Search']];
 const FOOT = [['/docs/getting-started/', 'Getting started'], ['/contribute/', 'Contribute'], ['/licenses/', 'Licenses and credits'], ...site.social.map(([t, h]) => [h, t])];
 const links = list => list.map(([href, text]) => `<li><a href="${href}">${text}</a></li>`).join('');
+/** The picture of shared links, drawn by link-preview.mjs. Its address changes with its content, because Discord and others keep a picture for as long as the address stays */
+const picture = readFileSync(join(root, 'static/link-preview.png')), [wide, high] = pngSize(picture);
+const pictureUrl = `${site.url}/link-preview.png?v=${createHash('sha256').update(picture).digest('hex').slice(0, 8)}`;
+/** What a shared link shows. X reads the title, text and picture from the og: tags. theme-color is the edge of the card in Discord, and the browser bar on phones */
+const shareTags = (url, title, description) => [
+    ['og:site_name', site.name], ['og:type', 'website'], ['og:title', title], ['og:description', description], ['og:url', site.url + url],
+    ['og:image', pictureUrl], ['og:image:type', 'image/png'], ['og:image:width', wide], ['og:image:height', high], ['og:image:alt', site.pictureAlt],
+].map(([name, text]) => `<meta property="${name}" content="${esc(text)}">`).join('') + `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="${site.xName}"><meta name="theme-color" content="${FIXED.navy}">`;
 /** @param section filter of the search; undefined keeps the page out of it
  * @param old the frame of the first two style guides, with site.css; the options after it are only for that
  * @param theme key of THEMES, @param menu key of MENUS (both in components.mjs), @param current menu item to mark, if the address does not tell
@@ -81,8 +91,8 @@ function page(url, { title, description = site.description, body, section, scrip
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(description)}">
 ${index ? `<link rel="canonical" href="${site.url}${url}">` : '<meta name="robots" content="noindex">'}
-<meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${site.url}${url}"><meta property="og:image" content="${site.url}/android-chrome-512x512.png">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="${old ? '/favicon.svg' : '/theme/icon.svg'}" type="image/svg+xml"><link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${shareTags(url, full, description)}
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/theme/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${old ? `<link rel="preload" href="/fonts/GaiaLabsCutMonoShadow-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">` : `<script>${early}</script>
 <link rel="preload" href="/theme/fonts/GaiaLabsCutMono-BoldWide.woff2" as="font" type="font/woff2" crossorigin>

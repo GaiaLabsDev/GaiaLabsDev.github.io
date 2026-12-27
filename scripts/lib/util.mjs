@@ -14,6 +14,8 @@ export function walk(dir, base = dir) {
     if (!existsSync(dir)) return [];
     return readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(dir, e.name), base) : [relative(base, join(dir, e.name)).replaceAll('\\', '/')]).sort();
 }
+/** Width and height of a PNG, from its header */
+export const pngSize = data => [data.readUInt32BE(16), data.readUInt32BE(20)];
 export const REGION = { us: 'USA', jp: 'Japan', eu: 'Europe' };
 export const regionName = id => REGION[id] ?? id.toUpperCase();
 /** The ROM explorer, with the map of this region named: it asks for that ROM. Without a region its start page */

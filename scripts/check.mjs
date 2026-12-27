@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { OLD_GUIDES } from './lib/options.mjs';
-import { walk } from './lib/util.mjs';
+import { json, pngSize, walk } from './lib/util.mjs';
 
 const dist = join(import.meta.dirname, '../dist'), errors = [], anchors = new Set();
 if (!existsSync(join(dist, 'index.html'))) { console.error('Run npm run build first'); process.exit(1); }
@@ -13,6 +13,17 @@ const ids = new Map([...pages].map(([url, html]) => {
     if (set.size !== list.length) errors.push(`${url}: the id "${list.find((id, i) => list.indexOf(id) !== i)}" is used twice`);
     return [url, set];
 }));
+const { url: home } = json(join(import.meta.dirname, '../content/site.json'));
+/** Tags for shared links: every page has each of them once, with a text, and the picture exists in the size it claims */
+const SHARE = ['og:site_name', 'og:type', 'og:title', 'og:description', 'og:url', 'og:image', 'og:image:type', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:card', 'twitter:site', 'theme-color', 'description'];
+for (const [url, html] of pages) {
+    const meta = [...html.matchAll(/<meta (?:name|property)="([^"]*)" content="([^"]*)">/g)], tags = Object.fromEntries(meta.map(m => [m[1], decode(m[2])]));
+    for (const name of SHARE) if (meta.filter(m => m[1] === name).length !== 1 || !tags[name]) errors.push(`${url}: needs ${name} exactly once, with a text`);
+    if (tags['og:url'] !== home + url) errors.push(`${url}: og:url is ${tags['og:url']}`);
+    const file = tags['og:image']?.startsWith(home + '/') && join(dist, new URL(tags['og:image']).pathname);
+    if (!file || !existsSync(file)) errors.push(`${url}: og:image is not a file of this site`);
+    else if (pngSize(readFileSync(file)).join() !== '1200,630' || [tags['og:image:width'], tags['og:image:height']].join() !== '1200,630') errors.push(`${url}: the picture for shared links must be 1200 by 630`);
+}
 for (const [url, html] of pages) {
     if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) errors.push(`${url}: needs exactly one h1`);
     for (const [, raw] of html.matchAll(/<(?:a|link|script|img)\b[^>]*?\s(?:href|src)="([^"]*)"/g)) {
