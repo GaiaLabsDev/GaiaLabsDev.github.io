@@ -63,3 +63,9 @@ i:is([class^=k-],.disputed){display:inline-block;width:.85rem;height:.85rem;marg
 
 /* What's new */
 .news{padding-block:1.1rem;border-top:2px solid var(--gl-line)}.news h3{margin:0 0 .2rem}.news h3 a{color:inherit}.news h4{margin:.8rem 0 .2rem}.news ul{margin:.4rem 0}.news .gl-tag{margin-right:.5rem}
+
+/* Milestones of a region: scripts/lib/milestones.mjs */
+.ladder{display:flex;gap:3px;list-style:none;padding:0;margin:.45rem 0 0}.ladder li{flex:0 0 auto;min-width:2.1rem;padding:.05rem .25rem;text-align:center;font-size:.75em;border:2px solid var(--gl-line);color:var(--gl-dim)}
+.ladder li.on{background:var(--gl-navy);border-color:var(--gl-navy);color:var(--gl-on-dark)}.ladder li.next{border-style:dashed;color:var(--gl-ink)}
+.milestones{padding-left:1.4rem}.milestones li{margin:.3rem 0;max-width:46rem}
+@media(forced-colors:active){.ladder li.on{forced-color-adjust:none;background:CanvasText;color:Canvas}}

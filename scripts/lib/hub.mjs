@@ -1,15 +1,16 @@
 // Parts that only this site has. The shared ones are in theme/parts.mjs.
 import { button, cartridge, meters, tag } from '../../theme/parts.mjs';
 import { mapSvg } from './games.mjs';
+import { ladder, milestoneLabel } from './milestones.mjs';
 import { day, esc, exploreUrl, share } from './util.mjs';
 
 const SETUP = 'Set up, mapping not started';
 export const stageOf = r => r.metrics.stage === 'setup' ? SETUP : 'Started';
-export const regionTags = g => `<span class="tags">${g.regions.map(r => r.metrics.stage === 'setup' ? tag(`${r.name}: set up`) : r.test === 'pass' ? tag(`${r.name}: byte-exact`, 'ok') : tag(`${r.name}: started`, 'open')).join('')}</span>`;
+export const regionTags = g => `<span class="tags">${g.regions.map(r => r.metrics.stage === 'setup' ? tag(`${r.name}: set up`) : r.test === 'pass' ? tag(`${r.name}: byte-exact`, 'ok') : tag(`${r.name}: started`, 'open')).join('')}${g.regions.filter(r => r.metrics.milestone).map(r => tag(`${r.name}: ${esc(milestoneLabel(r.metrics.milestone))}`)).join('')}</span>`;
 /** One row for each region: its name, its stage, how far it is, and when a number last changed. A region that is only set up has no meters */
 export const progress = g => g.regions.map(r => {
     const m = r.metrics, known = [['Mapped', m.mapped], ['Accuracy', m.accuracy], ['Named', m.named], ['Documented', m.documented]].filter(([, s]) => s);
-    return `<div class="progress"><p><strong>${r.name}</strong> ${m.stage === 'setup' ? SETUP : 'Started'}${m.report ? `<span class="fine">Last changed ${day(m.changed)}</span>` : '<span class="fine">Counted from the map alone, not measured yet</span>'}</p>${m.stage === 'setup' ? '' : meters(known.map(([name, [part, of]]) => [`${name} ${share(part, of)}`, of ? 100 * part / of : 0]))}</div>`;
+    return `<div class="progress"><p><strong>${r.name}</strong> ${m.stage === 'setup' ? SETUP : 'Started'}${m.milestone ? ` · <a href="/games/milestones/">${esc(milestoneLabel(m.milestone))}</a>` : ''}${m.report ? `<span class="fine">Last changed ${day(m.changed)}</span>` : '<span class="fine">Counted from the map alone, not measured yet</span>'}</p>${m.stage === 'setup' ? '' : meters(known.map(([name, [part, of]]) => [`${name} ${share(part, of)}`, of ? 100 * part / of : 0]))}${m.milestone ? ladder(m.milestone) : ''}</div>`;
 }).join('');
 /** The last 30 entries of the history: Mapped as a line, verified bytes of the ROM as a dashed one */
 export function trend({ history }) {
