@@ -62,8 +62,19 @@ It needs Chrome or Edge, so it is kept in the repository. The build puts a hash 
 - `/news/news.json` keeps every entry with its state. When npm does not answer, the build keeps the state of the deployed `news.json`, and an entry never goes back once it was listed.
 - Ids are `tag:` URIs without the address of the site, so a new domain does not show old entries again in feed readers.
 - The hourly run also rebuilds when npm now has a version that `news.json` still lists as waiting.
-- The page folds a list of more than 8 changes after the first 6; the feeds hold all of them. A release without notes under `## Unreleased` lists its commits, so write notes there for a release that people should understand.
+- The page folds a list of more than 8 changes after the first 6; the feeds hold all of them. The lines come from the change notes in commit messages, or from a text under `## Unreleased` (gaia-kit `AGENTS.md`, "Change notes" and "Prepare a release"). Releases up to 2026-12-27 still list their commits.
 - `test/news.test.mjs` tests it without the network.
+
+### Discord
+
+After a deploy, the workflow posts the versions that it added to `/news/` to a Discord channel, in one message (`scripts/discord.mjs`, `scripts/lib/discord.mjs`). What is new is what the `news.json` of the live site did not list as released before the deploy. Versions that npm has had for more than a week are never posted, and nothing is posted when the live file cannot be read.
+
+Once, to turn it on:
+
+1. In Discord: Edit channel, Integrations, Webhooks, New webhook. Give it a name and a picture, and copy its address. Whoever has the address can post to the channel, so keep it out of files and chats.
+2. On GitHub, in this repository: Settings, Secrets and variables, Actions, New repository secret, with the name `DISCORD_WEBHOOK`.
+
+Without the secret, nothing is posted. After `npm run build`, `npm run discord` shows what a deploy would post, and `npm run discord -- --example=3` how the newest three entries would read; neither sends anything. When the job "discord" fails, "Re-run failed jobs" posts again.
 
 ## Style guide
 
