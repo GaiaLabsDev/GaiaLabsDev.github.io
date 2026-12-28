@@ -12,6 +12,7 @@ import { chip, KIND, KINDS, mix, ORDER } from './lib/kinds.mjs';
 import { cards, covers, game, icon, linkCard, stageOf, trend } from './lib/hub.mjs';
 import { ladder, legend as ladderLegend, milestoneLabel, MILESTONES } from './lib/milestones.mjs';
 import { createRenderer, withoutQuotes } from './lib/markdown.mjs';
+import { folderOf, llms, plainDoc, put } from './lib/plain.mjs';
 import { atom, jsonFeed, newsJson, newsPage, readNews } from './lib/news.mjs';
 import { latestRelease, manifest, npmVersion } from './lib/remote.mjs';
 import { OLD_GUIDES } from './lib/options.mjs';
@@ -67,7 +68,7 @@ const inline = (text, file) => render(text, file ?? root, { own: !file }).html;
 // ---- Page frame ----
 const written = [];
 const NAV = [['/games/', 'Games'], ['/docs/', 'Docs'], ['/projects/', 'Projects'], ['/about/', 'About'], ['/support/', 'Support'], ['/search/', 'Search']];
-const FOOT = [['/news/', 'What’s new'], ['/docs/getting-started/', 'Getting started'], ['/contribute/', 'Contribute'], ['/licenses/', 'Licenses and credits'], ...site.social.map(([t, h]) => [h, t])];
+const FOOT = [['/news/', 'What’s new'], ['/docs/getting-started/', 'Getting started'], ['/agents/', 'For AI agents'], ['/contribute/', 'Contribute'], ['/licenses/', 'Licenses and credits'], ...site.social.map(([t, h]) => [h, t])];
 // The feeds of /news/, named in the head of every page so that feed readers find them
 const NEWS_TITLE = `${site.name}: what’s new`, FEEDS = [['/news/feed.xml', 'Atom', 'application/atom+xml'], ['/news/feed.json', 'JSON Feed', 'application/feed+json']];
 const links = list => list.map(([href, text]) => `<li><a href="${href}">${text}</a></li>`).join('');
@@ -82,8 +83,8 @@ const shareTags = (url, title, description) => [
 /** @param section filter of the search; undefined keeps the page out of it
  * @param old the frame of the first two style guides, with site.css; the options after it are only for that
  * @param theme key of THEMES, @param menu key of MENUS (both in components.mjs), @param current menu item to mark, if the address does not tell
- * @param styles more style sheets */
-function page(url, { title, description = site.description, body, section, scripts = '', index = true, old, theme, menu, header, attrs = '', styles = [], current = NAV.find(([href]) => url.startsWith(href))?.[0] }) {
+ * @param styles more style sheets @param markdown address of a Markdown copy of the page, for agents */
+function page(url, { title, description = site.description, body, section, scripts = '', index = true, markdown, old, theme, menu, header, attrs = '', styles = [], current = NAV.find(([href]) => url.startsWith(href))?.[0] }) {
     const full = url === '/' ? `${site.name}: take a SNES game apart, put it back together` : `${title} | ${site.name}`;
     const file = url.endsWith('/') ? join(dist, url, 'index.html') : join(dist, url);
     mkdirSync(dirname(file), { recursive: true });
@@ -100,7 +101,7 @@ ${shareTags(url, full, description)}
 ${old ? `<link rel="preload" href="/fonts/GaiaLabsCutMonoShadow-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">` : `<script>${early}</script>
 <link rel="preload" href="/theme/fonts/GaiaLabsCutMono-BoldWide.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/theme/theme.css"><link rel="stylesheet" href="/hub.css">`}${FEEDS.map(([href, , type]) => `<link rel="alternate" type="${type}" title="${esc(NEWS_TITLE)}" href="${href}">`).join('')}${styles.map(href => `<link rel="stylesheet" href="${href}">`).join('')}
+<link rel="stylesheet" href="/theme/theme.css"><link rel="stylesheet" href="/hub.css">`}${FEEDS.map(([href, , type]) => `<link rel="alternate" type="${type}" title="${esc(NEWS_TITLE)}" href="${href}">`).join('')}${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">` : ''}${styles.map(href => `<link rel="stylesheet" href="${href}">`).join('')}
 <script src="/site.js" type="module"></script>${old ? '' : '<script src="/theme/theme.js" type="module"></script>'}${scripts}
 </head>
 <body>
@@ -131,7 +132,8 @@ for (const doc of docs) {
     doc.sourceUrl = `${source.url}/blob/main/${doc.sourcePath}`;
     doc.repo = source.repo.split('/')[1];
     const out = render(text, doc.file, { source: doc.sourceUrl });
-    Object.assign(doc, out, { left, title: doc.title ?? out.title ?? basename(doc.file, '.md') });
+    // text: what the Markdown copy for agents is made from, without the quotes like the HTML (lib/plain.mjs)
+    Object.assign(doc, out, { text, left, title: doc.title ?? out.title ?? basename(doc.file, '.md') });
     doc.title = doc.title.replace(/^\d\d /, '');
     doc.label ??= doc.title;
 }
@@ -160,15 +162,15 @@ function gameMenu(g, url) {
     return `<details class="docnav" open><summary>${esc(g.title)} docs menu</summary>${searchForm('Game docs')}<nav class="gl-list" aria-label="${esc(g.title)} documentation"><ul>${item({ url: `/games/${g.id}/`, label: 'About the map' }, url)}${g.regions.map(r => item({ url: `/games/${g.id}/map/${r.key}/`, label: `ROM contents, ${r.name}` }, url) + (hasProgress(r) ? item({ url: progressUrl(g, r), label: `Progress, ${r.name}` }, url) : '')).join('')}</ul>${own.length ? `<h2>Docs</h2>${level('')}` : ''}</nav></details>`;
 }
 const toc = headings => { const h = headings.filter(h => h.level === 2 && h.title); return h.length > 3 ? `<details class="toc" data-pagefind-ignore><summary>On this page</summary><ul>${h.map(x => `<li><a href="#${encodeURIComponent(x.id)}">${esc(x.title)}</a></li>`).join('')}</ul></details>` : ''; };
-function docPage(url, { title, menu, trail, from = '', headings = [], html, section, description }) {
-    page(url, { title, section, description: description ?? summaryOf(html), body: `<div class="wrap docs"><div data-pagefind-ignore>${menu}</div><article>${crumbs(trail)}<h1>${esc(title)}</h1>${from}${toc(headings)}${html}</article></div>` });
+function docPage(url, { title, menu, trail, from = '', headings = [], html, section, description, markdown }) {
+    page(url, { title, section, markdown, description: description ?? summaryOf(html), body: `<div class="wrap docs"><div data-pagefind-ignore>${menu}</div><article>${crumbs(trail)}<h1>${esc(title)}</h1>${from}${toc(headings)}${html}</article></div>` });
 }
 for (const d of docs) {
     const g = d.game;
     docPage(d.url, {
         ...d, title: d.title, menu: g ? gameMenu(g, d.url) : docsMenu(d.url), section: g ? 'Game docs' : 'Docs',
-        trail: g ? [['/games/', 'Games'], [`/games/${g.id}/`, g.title]] : [['/docs/', 'Docs']],
-        from: `<p class="fine" data-pagefind-ignore>Made from <a href="${d.sourceUrl}">${esc(d.sourcePath)}</a> in ${d.repo}.${d.left ? ` ${d.left === 1 ? 'One longer quote of the game or a guide is' : `${d.left} longer quotes of the game or a guide are`} left out here.` : ''}${g && d.path ? ' Files under <code>extracted/</code> exist only on your computer, after you extract your own ROM.' : ''}</p>`,
+        trail: g ? [['/games/', 'Games'], [`/games/${g.id}/`, g.title]] : [['/docs/', 'Docs']], markdown: `${d.url}index.md`,
+        from: `<p class="fine" data-pagefind-ignore>Made from <a href="${d.sourceUrl}">${esc(d.sourcePath)}</a> in ${d.repo}.${d.left ? ` ${d.left === 1 ? 'One longer quote of the game or a guide is' : `${d.left} longer quotes of the game or a guide are`} left out here.` : ''}${g && d.path ? ' Files under <code>extracted/</code> exist only on your computer, after you extract your own ROM.' : ''} <a href="${d.url}index.md">Read as Markdown</a>.</p>`,
     });
 }
 for (const g of games.filter(g => g.docs.length && !pages.has(join(g.dir, 'docs/README.md')) && !pages.has(join(g.dir, 'docs/index.md'))))
@@ -408,6 +410,97 @@ page('/search/', {
 });
 page('/404.html', { title: 'Page not found', index: false, body: `<div class="wrap page"><h1>Page not found</h1>${box('Where to?', `<p>There is nothing at this address.</p>${choices([['/search/', 'Search'], ['/games/', 'Games'], ['/docs/', 'Documentation']], 'Ways out')}`, 'game')}</div>` });
 
+// ---- For AI agents: a Markdown copy beside each docs page, llms.txt lists of them, and /agents/ to start from (lib/plain.mjs) ----
+{
+    const LICENSE = { 'gaia-games': 'MIT License', 'gaia-kit': 'GNU GPL, version 3 or later' };
+    const md = url => `${url}index.md`, abs = url => site.url + url, copied = new Set([...docs.map(d => d.url), '/agents/']);
+    /** Where a link of the Markdown copies goes: to the copy of a page where there is one, else to the page or to GitHub */
+    const plainLink = href => { if (!href || href.startsWith('#') || /^[a-z]+:/i.test(href)) return href; const [path, hash] = href.split('#'); return abs(copied.has(path) ? md(path) : path) + (hash ? `#${hash}` : ''); };
+    for (const d of docs) {
+        const lines = [`Source: ${d.sourceUrl}, under the ${LICENSE[d.repo]}. Web page: ${abs(d.url)}`];
+        if (d.left) lines.push(`${d.left === 1 ? 'One longer quote of the game or a guide is' : `${d.left} longer quotes of the game or a guide are`} left out here, ${d.left === 1 ? 'marked' : 'each marked'} [quote left out].`);
+        if (d.game && d.path) lines.push('Files under extracted/ exist only on the computer of someone who extracted their own ROM, so links to them are kept as words.');
+        put(dist, md(d.url), d.plain = plainDoc(d.text, { title: d.title, lines, to: href => plainLink(render.target(href, d.file)) }));
+    }
+    const short = s => /^[\da-f]{40}$/.test(s.commit) ? s.commit.slice(0, 7) : s.commit;
+    const stamp = `Built from ${Object.values(sources).map(s => `${s.repo.split('/')[1]} ${short(s)}`).join(' and ')} on ${new Date().toISOString().slice(0, 10)}.`;
+    const copyOf = d => ({ label: d.label, href: abs(md(d.url)) }), size = d => `${Math.max(1, Math.round(Buffer.byteLength(d.plain) / 1024))} KB`, web = (label, url, note = 'web page') => ({ label, href: abs(url), note });
+    const howTo = `Each link ending in index.md is a Markdown copy of a page of ${site.url}; the same address without index.md is the web page.`;
+    const isIndex = d => /(^|\/)(README|index)\.md$/i.test(d.path);
+    const withDocs = games.filter(g => docs.some(d => d.game === g && d.path)), ownDocs = g => docs.filter(d => d.game === g && d.path);
+    for (const g of withDocs) {
+        // A game list gives the size of each copy, and the file of a page whose title another page has too
+        const own = ownDocs(g), twice = new Set(own.map(d => d.label).filter((l, i, all) => all.indexOf(l) !== i)), folders = [...new Set(own.map(d => folderOf(d.path)))].sort();
+        put(dist, `/games/${g.id}/llms.txt`, llms({
+            title: `${g.title}: ROM documentation`,
+            summary: `How the ${g.title} ROM works, from its map in gaia-games. No ROM is provided, and longer quotes of the game are left out.`,
+            text: `${num(own.length)} pages. ${howTo} ${stamp} The notice says what belongs to the rights holders of the game.`,
+            sections: [
+                ['About', [web('The map of the game', `/games/${g.id}/`, 'regions, state and version (web page)'), ...docs.filter(d => d.game === g && !d.path).map(copyOf)]],
+                ...folders.map(f => [f ? `Docs: ${f}` : 'Docs', own.filter(d => folderOf(d.path) === f).sort((a, b) => isIndex(b) - isIndex(a)).map(d => ({ ...copyOf(d), note: twice.has(d.label) ? `${d.path}, ${size(d)}` : size(d) }))]),
+                ['Each ROM', g.regions.flatMap(r => [web(`ROM contents, ${r.title}`, `/games/${g.id}/map/${r.key}/`), ...(hasProgress(r) ? [web(`Progress, ${r.title}`, progressUrl(g, r))] : [])])],
+                ['Data', [{ label: 'game.json', href: `${sources.games.url}/blob/main/games/${g.id}/game.json`, note: 'regions, SHA-1 of each ROM, credits' }, { label: 'Reports of the map', href: `${sources.games.url}/tree/main/metrics/${g.id}`, note: 'mapped, accuracy, named and documented, by region' }]],
+            ],
+        }));
+    }
+    put(dist, '/llms.txt', llms({
+        title: site.name,
+        summary: `${site.description} No ROM is provided, and longer quotes of the games are left out.`,
+        text: `${howTo} ${stamp} With a browser, start at ${abs('/agents/')}.`,
+        sections: [
+            ['Start', [{ label: 'For AI agents', href: abs(md('/agents/')), note: 'how this site is laid out, and where to start for each kind of question' }, web('Getting started', '/docs/getting-started/')]],
+            ...['Map a ROM', 'Kit', 'Game folders', 'Whitepapers'].map(nav => [nav, docs.filter(d => d.nav === nav).map(copyOf)]),
+            ['Games, each with its own list', withDocs.map(g => ({ label: g.title, href: abs(`/games/${g.id}/llms.txt`), note: `${num(ownDocs(g).length)} pages` }))],
+            ['Optional', [web('Exports of @gaialabs/core', '/docs/kit/core-api/'), web('Exports of @gaialabs/analysis', '/docs/kit/analysis-api/'), web('Files of a game folder', '/docs/format/'), web('What a game ROM is made of', '/games/contents/'), web('Milestones of a map', '/games/milestones/'), { label: 'What’s new, as a JSON Feed', href: abs('/news/feed.json') }]],
+        ],
+    }));
+    const text = `GaiaLabs maps SNES games: what every address of a ROM holds, with names and notes, so that its tools can turn your own ROM into readable files and build it again. This page is where an AI agent can start to research GaiaLabs and its games. No ROM is provided anywhere here, and longer quotes of the games are left out of every page.
+
+## How this site is laid out
+
+- Every docs page has a Markdown copy beside it: add \`index.md\` to its address, as in [/docs/mapping/index.md](/docs/mapping/index.md). It is usually less than half the size of the web page.
+- [/llms.txt](/llms.txt) lists every docs page with the address of its copy.
+- Each game has its own list:
+${withDocs.map(g => `    - [${g.title}](/games/${g.id}/llms.txt), ${num(ownDocs(g).length)} pages`).join('\n')}
+- A link to a file that has no page here goes to GitHub. Paths into \`local/\` or \`extracted/\` exist only on the computer of someone who extracted their own ROM, so they are words, not links.
+
+## Where to start
+
+| Question | Start at |
+| --- | --- |
+| How is a ROM mapped, from the first look to a byte-exact rebuild? | [ROM mapping guide](/docs/mapping/) |
+| How does the engine of one game work? | The list of that game, above |
+| What does the kit do, and what does it export? | [Kit](/docs/kit/), [exports of @gaialabs/core](/docs/kit/core-api/) |
+| How is a game stored as data? | [Files of a game folder](/docs/format/) |
+| How are patches and edited graphics stored? | [Game folders](/docs/mapping/game-folders/), under Graphics in patches |
+| How do I change a game? | [Patch development](/docs/kit/patch-development/) |
+| What is in a ROM, kind by kind? | [What a game ROM is made of](/games/contents/) |
+| How far is each map? | [Milestones of a map](/games/milestones/), and the page of each game |
+| What changed lately? | [What’s new](/news/), also as [Atom](/news/feed.xml) and [JSON Feed](/news/feed.json) |
+
+The pages made from data, such as the exports, the files of a game folder, ROM contents and progress, are web pages only for now, and so are the pages of this site that are not docs, such as [Licenses and credits](/licenses/). Each game list gives the size of each copy, because a few run to several hundred KB.
+
+## Data
+
+- [gaia-games](${sources.games.url}) holds the maps themselves: \`games/<id>/game.json\` and the files under \`regions/\`, and the reports of each map in [metrics/](${sources.games.url}/tree/main/metrics).
+- [/build.json](/build.json) names the commits of gaia-games and gaia-kit that this site was built from.
+- The [ROM explorer](${site.links.explore}) shows what is inside a ROM in the browser, from your own copy.
+
+## To change a map
+
+This site is for reading. To work on a map, clone [gaia-games](${sources.games.url}) and follow its [AGENTS.md](${sources.games.url}/blob/main/AGENTS.md). The tools are in [gaia-kit](${sources.kit.url}), which has an AGENTS.md of its own.
+
+## This copy and its licenses
+
+${stamp}
+
+The maps, notes and docs of gaia-games are under the MIT License, the kit and its docs under the GNU GPL, version 3 or later. The games, with their code, text, graphics, music, names and trademarks, belong to their rights holders, and each game has a notice. See [Licenses and credits](/licenses/).
+`;
+    const title = 'For AI agents';
+    page('/agents/', { title, section: 'About', markdown: md('/agents/'), description: 'Where an AI agent can start to research GaiaLabs and its game maps: Markdown copies of the docs, llms.txt lists, and where to look for each kind of question.', body: `<article class="wrap page"><h1>${title}</h1>${inline(text)}</article>` });
+    put(dist, md('/agents/'), `# ${title}\n\n> Web page: ${abs('/agents/')}\n\n${text.replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${plainLink(href)})`)}`);
+}
+
 if (OLD_GUIDES) {
     const oldPage = (url, options) => page(url, { ...options, old: true });
     styleGuide({ page: oldPage, games, cover });
@@ -417,7 +510,7 @@ console.log(OLD_GUIDES ? 'With the two old style guides: /style-guide/ and /styl
 design({ page, games, cover });
 
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${written.filter(p => p.index).map(p => `<url><loc>${esc(site.url + encodeURI(p.url))}</loc></url>`).join('\n')}\n</urlset>\n`);
-writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
+writeFileSync(join(dist, 'robots.txt'), `# AI agents: start at ${site.url}/agents/ or ${site.url}/llms.txt\nUser-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
 // The scheduled check of the workflow compares this with the sources
 writeFileSync(join(dist, 'build.json'), JSON.stringify({ time: new Date().toISOString(), sources: Object.fromEntries(Object.values(sources).map(s => [s.repo, s.commit])) }, null, 2) + '\n');
 
