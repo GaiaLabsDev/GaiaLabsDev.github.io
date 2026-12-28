@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "check": "npm test && node scripts/check.mjs",
+    "discord": "node scripts/discord.mjs",
     "preview": "node scripts/preview.mjs",
     "link-preview": "node scripts/link-preview.mjs"
   },

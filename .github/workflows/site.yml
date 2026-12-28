@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       publish: ${{ steps.upload.outcome == 'success' }}
+      messages: ${{ steps.discord.outputs.messages }}
     steps:
       # Scheduled runs start from the default branch (dev), but only main is published
       - uses: actions/checkout@v6
@@ -44,6 +45,12 @@ jobs:
         run: npm run build && npm run check
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # Before the deploy, while the live site still shows what was known. The schedule takes this file from dev but builds
+      # main, which may not have the script yet
+      - id: discord
+        if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || steps.changed.outputs.build == 'true') && hashFiles('scripts/discord.mjs') != ''
+        continue-on-error: true
+        run: node scripts/discord.mjs
       - id: upload
         if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || steps.changed.outputs.build == 'true')
         uses: actions/upload-pages-artifact@v5
@@ -63,3 +70,24 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # New versions on /news/, posted once the page is live. Without the secret it posts nothing.
+  # It failed: "Re-run failed jobs" posts them again; the next run does not, because the site has them by then
+  discord:
+    needs: [build, deploy]
+    if: needs.build.outputs.messages != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node scripts/discord.mjs --post
+        env:
+          MESSAGES: ${{ needs.build.outputs.messages }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
