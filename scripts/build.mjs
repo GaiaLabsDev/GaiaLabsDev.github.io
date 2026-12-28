@@ -10,6 +10,7 @@ import { design } from './lib/design.mjs';
 import { legend, mapSvg, readGames } from './lib/games.mjs';
 import { chip, KIND, KINDS, mix, ORDER } from './lib/kinds.mjs';
 import { cards, covers, game, icon, linkCard, stageOf, trend } from './lib/hub.mjs';
+import { ladder, legend as ladderLegend, milestoneLabel, MILESTONES } from './lib/milestones.mjs';
 import { createRenderer, withoutQuotes } from './lib/markdown.mjs';
 import { atom, jsonFeed, newsJson, newsPage, readNews } from './lib/news.mjs';
 import { latestRelease, manifest, npmVersion } from './lib/remote.mjs';
@@ -237,6 +238,17 @@ const mib = n => `${n / 1048576} MiB`, hex = n => n.toString(16).toUpperCase().p
 page('/games/', { title: 'Games', section: 'Games', description: `Maps of ${games.length} SNES games: ${games.map(g => g.title).join(', ')}.`, body: `<div class="wrap page"><h1>Games</h1><p class="lead">Every cover is the game’s own map: one column for each 64 KiB of the ROM, coloured by what is stored there. The more colour, the more is mapped, and the stronger the colour, the more of it is supported by something else. ${exact} It says that nothing was lost, not that the map is right. So each region also has four numbers.</p>${measures}${legend(...games.map(g => g.regions[0].map))}<p class="gl-actions">${button('What a game ROM is made of', 'quiet', '/games/contents/')}</p>${games.map(g => game(g, { text: `<p>${mib(g.regions[0].map.size)}, ${num(g.regions[0].map.labels)} named labels${g.docs.length ? ` and ${num(g.docs.length)} ${g.docs.length === 1 ? 'page' : 'pages'} of notes` : ''}.</p>` })).join('')}${box('Note', '<p>No ROMs are provided. The games belong to their rights holders, and GaiaLabs is not affiliated with them.</p>')}</div>` });
 
 {
+    const listed = games.flatMap(g => g.regions.filter(r => r.metrics.milestone).map(r => ({ g, r, m: r.metrics.milestone })));
+    page('/games/milestones/', {
+        title: 'Milestones of a map', section: 'Games', description: 'The steps of mapping a SNES ROM, from setting it up to a finished map, and where each game stands.',
+        body: `<div class="wrap page">${crumbs([['/games/', 'Games']])}<h1>Milestones of a map</h1><p class="lead">Mapping a ROM goes step by step. Each step ends with a check that the tools measure, so the milestone of a map is what its numbers show, not what anyone says about it.</p>
+${ladderLegend()}
+<h2 id="games">Where the games stand</h2>${listed.length ? table(['ROM', 'Milestone', 'Next', 'Since', 'The steps'], listed.map(({ g, r, m }) => [`<a href="/games/${g.id}/#regions">${esc(r.title)}</a>`, esc(milestoneLabel(m)), m.next ? esc(`${m.next} ${MILESTONES[m.next][0]}`) : '', m.since ? day(m.since) : '', ladder(m)])) : '<p>No map is measured with milestones yet. They appear here with the next measurement of each game.</p>'}
+${listed.length < games.reduce((n, g) => n + g.regions.length, 0) ? '<p class="fine">A map that is not listed has not been measured since the milestones were added.</p>' : ''}</div>`,
+    });
+}
+
+{
     const url = '/games/contents/', bars = started.filter(({ r }) => r.map.mapped > r.map.size / 2);
     const range = k => { const list = bars.map(({ g, r }) => [100 * r.map.totals[k] / r.map.size, g, r]).filter(([n]) => n).sort((a, b) => b[0] - a[0]); return list.length ? `${share(list[0][2].map.totals[k], list[0][2].map.size)}, <a href="/games/${list[0][1].id}/">${esc(list[0][2].title)}</a>` : ''; };
     const sum = k => bars.reduce((n, { r }) => n + r.map.totals[k], 0), size = bars.reduce((n, { r }) => n + r.map.size, 0);
@@ -293,7 +305,7 @@ for (const g of games) {
     const main = g.regions[0], url = `/games/${g.id}/`, version = npm[g.pkg.name], related = projects.filter(p => p.games?.includes(g.id));
     const testText = r => ({ pass: `Passes${r.released === 'pass' ? `, also in the release of ${day(g.report.date)}` : ''}`, fail: 'Does not pass yet', unknown: 'Not tested yet' })[r.test];
     const of = s => s ? share(...s) : 'Unknown';
-    const progressRow = r => { const m = r.metrics, setup = m.stage === 'setup'; return [hasProgress(r) ? `<a href="${progressUrl(g, r)}">${esc(r.title)}</a>` : esc(r.title), stageOf(r), testText(r), ...(setup ? ['', '', '', ''] : [of(m.mapped), of(m.accuracy), of(m.named), of(m.documented)]), m.report ? day(m.changed) : '', setup || !m.report ? '' : trend(m)]; };
+    const progressRow = r => { const m = r.metrics, setup = m.stage === 'setup'; return [hasProgress(r) ? `<a href="${progressUrl(g, r)}">${esc(r.title)}</a>` : esc(r.title), stageOf(r), m.milestone ? `<a href="/games/milestones/">${esc(milestoneLabel(m.milestone))}</a>` : '—', testText(r), ...(setup ? ['', '', '', ''] : [of(m.mapped), of(m.accuracy), of(m.named), of(m.documented)]), m.report ? day(m.changed) : '', setup || !m.report ? '' : trend(m)]; };
     /** What a reader should know about the numbers of a region */
     const notes = r => { const m = r.metrics, a = m.report?.agreement; return [
         m.stale && `<p>${esc(r.title)}: measured on ${day(m.report.date)}; the map has changed since.</p>`,
@@ -305,7 +317,7 @@ for (const g of games) {
         title: g.title, section: 'Games', description: `Map of ${g.regions.map(r => r.title).join(' and ')} for GaiaLabs: regions, state, version and documentation.`,
         body: `<div class="wrap page">${crumbs([['/games/', 'Games']])}${game(g, { head: true, text: g.state ? inline(g.state, join(g.dir, 'README.md')) : '', label: `Map of the ${main.title} ROM: ${main.map.size / 65536} banks, coloured by what they hold. The table below has the numbers.` })}
 <h2 id="contents">What is in it</h2>${holds(g)}<p><a href="/games/contents/">Why a ROM has all this, and how the games compare</a></p>
-<h2 id="regions">Regions</h2><p>Mapped is a share of the ROM, accuracy a share of what is mapped, named a share of the labels. Documented is a share of what is mapped: the bytes whose routine, table or file has a name of its own, a note of 15 words or more and, in code, a comment for each few instructions. It measures how much of the map is explained by names, notes and comments, not whether they are correct. In the trend, the line is what is mapped and the dashed line what is verified.</p>${table(['ROM', 'Stage', 'Byte-exact test', '#Mapped', '#Accuracy', '#Named', '#Documented', 'Last changed', 'Trend'], g.regions.map(progressRow))}${g.regions.map(notes).join('')}
+<h2 id="regions">Regions</h2><p>Mapped is a share of the ROM, accuracy a share of what is mapped, named a share of the labels. Documented is a share of what is mapped: the bytes whose routine, table or file has a name of its own, a note of 15 words or more and, in code, a comment for each few instructions. It measures how much of the map is explained by names, notes and comments, not whether they are correct. In the trend, the line is what is mapped and the dashed line what is verified. The milestone is the step of the work that the map has reached, as <a href="/games/milestones/">the ladder</a> measures it; a dash means it is not measured yet.</p>${table(['ROM', 'Stage', 'Milestone', 'Byte-exact test', '#Mapped', '#Accuracy', '#Named', '#Documented', 'Last changed', 'Trend'], g.regions.map(progressRow))}${g.regions.map(notes).join('')}
 <h2 id="roms">ROMs</h2>${table(['ROM', '#Size', '#Assembly files', '#Assets', '#Labels', 'Explore', 'CRC-32', 'Checksum in the header', 'SHA-1'], g.regions.map(r => [`<a href="/games/${g.id}/map/${r.key}/">${esc(r.title)}</a>`, mib(r.rom?.size ?? r.map.size), num(r.map.blocks.reduce((n, x) => n + x.items.length, 0)), num(r.map.files.reduce((n, x) => n + x.items.length, 0)), num(r.map.labels), r.metrics.stage === 'setup' ? '' : external(exploreUrl(g, r), 'Open in the explorer'), r.rom ? `<code>${r.rom.crc32}</code>` : '', r.rom ? `<code>${r.rom.checksum}</code>, ${r.rom.checksumMatches ? 'matches' : 'does not match'}` : '', `<code>${r.sha1}</code>`]))}
 ${g.regions.filter(r => r.extends).map(r => `<p>${esc(r.title)} builds on the ${g.regions.find(o => o.key === r.extends).name} map: it shares settings and record layouts with it. The table counts only what is mapped for each ROM itself.</p>`).join('')}
 ${g.about ? inline(g.about, join(g.dir, 'README.md')) : ''}
@@ -386,7 +398,7 @@ ${mapSvg(cover.regions[0].map, `Map of the ${cover.title} ROM: every column is a
     ['/docs/kit/patch-development/', 'Change a game', 'Extract it, edit its assembly, text or graphics, and rebuild it.', { picture: icon('pencil', 'text') }],
     ['/docs/mapping/', 'Map a ROM', 'Follow the guide, and prove your map with a byte-exact rebuild.', { picture: icon('flag', 'code') }],
 ].map(c => linkCard(...c)), '15rem')}</section>
-<section class="wrap"><h2>Games</h2><p>Every cover is the game’s own map. The more colour, the more of the ROM is mapped, and strong colours are supported by something else. ${exact}</p>${covers(games)}</section>
+<section class="wrap"><h2>Games</h2><p>Every cover is the game’s own map. The more colour, the more of the ROM is mapped, and strong colours are supported by something else. ${exact} <a href="/games/milestones/">How far each map is</a>.</p>${covers(games)}</section>
 <section class="wrap"><h2>Projects</h2>${cards(projects.filter(p => p.link && p.id !== 'gaia-games').map(p => projectCard(p, false)))}<p class="gl-actions">${button('All projects, and what is planned', 'quiet', '/projects/')}</p></section>
 <section class="wrap band gold"><h2>Join in</h2><p>Questions, ideas and bug reports are welcome, and you can help without writing code.</p><p class="gl-actions">${button('Join the Discord', 'paper', site.links.discord)}${button('Contribute', 'paper', '/contribute/')}${button('Support the work', 'paper', '/support/')}</p></section>`,
 });
