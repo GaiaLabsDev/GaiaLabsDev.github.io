@@ -78,7 +78,11 @@ export function createRenderer({ pages, sources, warn }) {
         return `${source.url}/${statSync(path).isDirectory() ? 'tree' : 'blob'}/main/${relative(source.dir, path).replaceAll('\\', '/')}${hash}`;
     }
 
-    return function render(text, file, { source, own } = {}) {
+    // The link rules are shared with the Markdown copies of the pages (plain.mjs)
+    render.target = target;
+    return render;
+
+    function render(text, file, { source, own } = {}) {
         const tokens = md.parse(text.replace(/^(\s*<!--[\s\S]*?-->)+\s*/, ''), {}), slug = slugger(), headings = [];
         // One h1 per page: more of them move all headings after the first a level down
         const demote = tokens.filter(t => t.type === 'heading_open' && t.tag === 'h1').length > 1;
@@ -103,5 +107,5 @@ export function createRenderer({ pages, sources, warn }) {
         if (tokens[0]?.type === 'heading_open' && tokens[0].tag === 'h1') { title = headings.shift().title; tokens.splice(0, 3); }
         const ids = new Set(), html = md.renderer.render(tokens, md.options, { source }).replace(/ id="([^"]*)"/g, (all, id) => ids.has(id) ? '' : (ids.add(id), all));
         return { title, headings, html };
-    };
+    }
 }

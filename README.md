@@ -94,6 +94,17 @@ The two guides below were for choosing the look. They keep the old `site.css`, a
 
 A pick is an attribute of `<html>`, such as `data-theme="harbor"`. The text fonts load from Google Fonts for the comparison only; put the chosen one into `static-guides/fonts` before a page of the site uses it. Consolas comes with Windows and may not be served, so JetBrains Mono goes into `static-guides/fonts` too, for other computers, with `size-adjust: 91.6%` to give it the cell width of Consolas.
 
+## For AI agents
+
+`/agents/` is where an AI agent starts to research GaiaLabs: how the site is laid out, and where to look for each kind of question. It is linked from the footer of every page and named in `robots.txt`. The build also writes, from the same text as the HTML (`scripts/lib/plain.mjs`):
+
+- `index.md` beside every page made from a Markdown file of gaia-games or gaia-kit, with the source, its license and the web page under the title. Like the HTML it leaves out the longer quotes (`withoutQuotes`), keeps links into `local/` or `extracted/` as words, and sends links to files without a page to GitHub; links to other pages go to their copies. Each page names its copy in its head (`rel="alternate"`) and in its "Made from" line.
+- `/llms.txt` ([llmstxt.org](https://llmstxt.org/)): every docs page by section, and a list for each game.
+- `/games/<id>/llms.txt` for each game with docs: its notice and changelog, its docs by folder, its ROM pages, and its data in gaia-games.
+- `/agents/index.md`, the same page as Markdown.
+
+Pages made from data, such as the exports, the files of a game folder and the ROM pages, have no copy yet. GitHub Pages can't answer `Accept: text/markdown`, so agents find the copies through these links. `npm run check` fails when a docs page has no copy, a link in a copy or an `llms.txt` does not resolve, a copy of a game doc holds a longer quote, or a game list lacks its notice. `test/plain.test.mjs` tests the copies without a build.
+
 ## Rules
 
 - Every fact comes from a repository or a live page. Planned work is called planned.
