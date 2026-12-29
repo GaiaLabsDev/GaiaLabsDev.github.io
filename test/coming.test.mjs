@@ -111,7 +111,7 @@ test('tools: from the project list to entries, without npm', async () => {
     const asked = [], projects = [{ id: 'gaia-kit' }, { id: 'explore', title: 'ROM explorer', repo: 'o/explore', link: { href: 'https://example.test/explore/' }, news: { version: 'https://example.test/explore/version.json' } }];
     const [tool, ...rest] = await readTools(projects, { get: async (...a) => { asked.push(a.join('')); return { version: '0.10.0', builtAt: '2026-12-29T10:00:00.000Z' }; }, getText: async u => { asked.push(u); return LOG.replace('0.3.0', '0.11.0'); } });
     assert.deepEqual(rest, []);
-    assert.deepEqual(asked.sort(), ['https://example.test/explore/version.json', 'https://raw.githubusercontent.com/o/explore/main/CHANGELOG.md']);
+    assert.deepEqual(asked.sort(), ['https://example.test/explore/version.json', 'https://raw.githubusercontent.com/o/explore/HEAD/CHANGELOG.md']);
     const list = entriesOf(tool, { npm: { explore: toolTimes(versions, tool.now) }, previous: new Map(), tags: new Set(['v0.10.0', 'v0.2.0']) });
     assert.deepEqual(list.map(e => [e.version, e.state]), [['0.11.0', 'done'], ['0.10.0', 'shipped'], ['0.2.0', 'shipped']]);
     assert.equal(list[1].id, 'tag:gaialabsdev.github.io,2026:tools/explore/0.10.0');
