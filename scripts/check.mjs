@@ -14,7 +14,7 @@ const ids = new Map([...pages].map(([url, html]) => {
     if (set.size !== list.length) errors.push(`${url}: the id "${list.find((id, i) => list.indexOf(id) !== i)}" is used twice`);
     return [url, set];
 }));
-const { url: home } = json(join(import.meta.dirname, '../content/site.json'));
+const { url: home, hub } = json(join(import.meta.dirname, '../content/site.json'));
 /** Folders of the site that other repositories of the organization serve */
 const OTHERS = ['explore', 'ide', 'mapper', 'spriter', 'gaia-games', 'gaia-kit', 'gaia-gallery'];
 /** Tags for shared links: every page has each of them once, with a text, and the picture exists in the size it claims */
@@ -58,6 +58,16 @@ for (const f of plain) {
     if (/^games\/[^/]+\/llms\.txt$/.test(f) && !text.includes(`${home}/${f.replace('llms.txt', 'notice/index.md')}`)) errors.push(`/${f}: must link the notice of its game`);
 }
 if (!plain.includes('llms.txt') || !existsSync(join(dist, 'agents/index.md'))) errors.push('/llms.txt and /agents/index.md must exist');
+// The feeds of /news/: each names its own address and the WebSub hub, and no entry twice
+const feeds = walk(join(dist, 'news')).filter(f => /(^|\/)feed\.(xml|json)$/.test(f));
+if (feeds.length < 10) errors.push(`/news/: only ${feeds.length} feeds`);
+for (const f of feeds) {
+    const text = readFileSync(join(dist, 'news', f), 'utf-8'), self = `${home}/news/${f}`;
+    const { own, hubs, items } = f.endsWith('.json') ? (feed => ({ own: feed.feed_url, hubs: feed.hubs?.map(h => h.url), items: feed.items.map(i => i.id) }))(JSON.parse(text))
+        : { own: /<link rel="self"[^>]* href="([^"]*)"/.exec(text)?.[1], hubs: [/<link rel="hub" href="([^"]*)"/.exec(text)?.[1]], items: [...text.matchAll(/<entry>\n<id>([^<]*)</g)].map(m => m[1]) };
+    if (own !== self || !hubs?.includes(hub)) errors.push(`/news/${f}: must name its address and the hub`);
+    if (new Set(items).size !== items.length) errors.push(`/news/${f}: an entry is there twice`);
+}
 // Rules of the theme, so that the sites stay light: see theme/README.md
 const css = f => readFileSync(join(import.meta.dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, ''), theme = readFileSync(join(dist, 'theme/theme.css'), 'utf-8'), parts = css('theme/parts.css');
 for (const [f, most] of [['theme/base.css', 5], ['theme/parts.css', 14], ['static/hub.css', 9], ['static/address/page.css', 6]]) {

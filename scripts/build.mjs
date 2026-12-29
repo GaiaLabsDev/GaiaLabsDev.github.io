@@ -14,8 +14,10 @@ import { cards, covers, game, icon, linkCard, stageOf, trend } from './lib/hub.m
 import { ladder, legend as ladderLegend, milestoneLabel, MILESTONES } from './lib/milestones.mjs';
 import { createRenderer, withoutQuotes } from './lib/markdown.mjs';
 import { folderOf, llms, plainDoc, put } from './lib/plain.mjs';
-import { atom, jsonFeed, newsJson, newsPage, readNews } from './lib/news.mjs';
-import { latestRelease, manifest, npmVersion } from './lib/remote.mjs';
+import { daysOf, readDev } from './lib/devlog.mjs';
+import { atom, comingBox, devPage, isOut, jsonFeed, newsJson, newsList, newsPage, readNews } from './lib/news.mjs';
+import { progressOf } from './lib/progress.mjs';
+import { latestRelease, live, manifest, npmVersion } from './lib/remote.mjs';
 import { OLD_GUIDES } from './lib/options.mjs';
 import { styleGuide } from './lib/styleguide.mjs';
 import { styleGuide2 } from './lib/styleguide2.mjs';
@@ -23,7 +25,7 @@ import { day, esc, exploreUrl, external, json, num, pngSize, read, share, table,
 import { buildTheme } from '../theme/build.mjs';
 import { box, button, choices, early, header as bar, picker, tag } from '../theme/parts.mjs';
 import { FIXED } from '../theme/tokens.mjs';
-import { fetchSources } from './sources.mjs';
+import { fetchDev, fetchSources } from './sources.mjs';
 
 const root = join(import.meta.dirname, '..'), dist = join(root, 'dist');
 const site = json(join(root, 'content/site.json')), projects = json(join(root, 'content/projects.json'));
@@ -84,8 +86,8 @@ const shareTags = (url, title, description) => [
 /** @param section filter of the search; undefined keeps the page out of it
  * @param old the frame of the first two style guides, with site.css; the options after it are only for that
  * @param theme key of THEMES, @param menu key of MENUS (both in components.mjs), @param current menu item to mark, if the address does not tell
- * @param styles more style sheets @param markdown address of a Markdown copy of the page, for agents */
-function page(url, { title, description = site.description, body, section, scripts = '', index = true, markdown, old, theme, menu, header, attrs = '', styles = [], current = NAV.find(([href]) => url.startsWith(href))?.[0] }) {
+ * @param feeds more feeds to name in the head: [address, format, type, title] @param styles more style sheets @param markdown address of a Markdown copy of the page, for agents */
+function page(url, { title, description = site.description, body, section, scripts = '', index = true, markdown, old, theme, menu, header, attrs = '', feeds = [], styles = [], current = NAV.find(([href]) => url.startsWith(href))?.[0] }) {
     const full = url === '/' ? `${site.name}: take a SNES game apart, put it back together` : `${title} | ${site.name}`;
     const file = url.endsWith('/') ? join(dist, url, 'index.html') : join(dist, url);
     mkdirSync(dirname(file), { recursive: true });
@@ -102,7 +104,7 @@ ${shareTags(url, full, description)}
 ${old ? `<link rel="preload" href="/fonts/GaiaLabsCutMonoShadow-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">` : `<script>${early}</script>
 <link rel="preload" href="/theme/fonts/GaiaLabsCutMono-BoldWide.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/theme/theme.css"><link rel="stylesheet" href="/hub.css">`}${FEEDS.map(([href, , type]) => `<link rel="alternate" type="${type}" title="${esc(NEWS_TITLE)}" href="${href}">`).join('')}${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">` : ''}${styles.map(href => `<link rel="stylesheet" href="${href}">`).join('')}
+<link rel="stylesheet" href="/theme/theme.css"><link rel="stylesheet" href="/hub.css">`}${[...FEEDS, ...feeds].map(([href, , type, of = NEWS_TITLE]) => `<link rel="alternate" type="${type}" title="${esc(of)}" href="${href}">`).join('')}${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">` : ''}${styles.map(href => `<link rel="stylesheet" href="${href}">`).join('')}
 <script src="/site.js" type="module"></script>${old ? '' : '<script src="/theme/theme.js" type="module"></script>'}${scripts}
 </head>
 <body>
@@ -224,6 +226,49 @@ page('/docs/', {
 ].map(c => linkCard(...c, { level: 2 })))}</div>`,
 });
 
+// ---- What's new: releases, the weekly progress of the maps, and the days of dev (lib/news.mjs, progress.mjs, devlog.mjs) ----
+// Before the games and the home page, which show the newest entries
+/** One changelog line as HTML, without the paragraph around it */
+const line = (text, file) => inline(text, file).trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1');
+const unchecked = [], dev = readDev(await fetchDev(sources, text => warnings.push(text)), sources);
+const { entries: news, coming, tools } = await readNews({
+    site, sources, games, projects, dev, docPage: url => [...pages.values()].includes(url) ? url : undefined, warn: (text, pkg) => { warnings.push(text); if (pkg) unchecked.push(pkg); },
+    more: progressOf(games, { progressUrl: (g, r) => hasProgress(r) ? progressUrl(g, r) : undefined }),
+});
+/** Writes the Atom and the JSON feed of some entries into a folder, and returns their addresses for feedLinks */
+const FORMATS = [['feed.xml', 'Atom', 'application/atom+xml'], ['feed.json', 'JSON Feed', 'application/feed+json']], feedsAt = folder => FORMATS.map(([file, name, type]) => [`${folder}${file}`, name, type]);
+function writeFeeds(folder, entries, options) {
+    const all = { site, inline: line, page: '/news/', hub: site.hub, ...options }, feeds = feedsAt(folder);
+    mkdirSync(join(dist, folder), { recursive: true });
+    writeFileSync(join(dist, feeds[0][0]), atom(entries, { ...all, self: feeds[0][0] }));
+    writeFileSync(join(dist, feeds[1][0]), jsonFeed(entries, { ...all, self: feeds[1][0] }));
+    return feeds;
+}
+writeFeeds('/news/', news, { title: NEWS_TITLE });
+const partFeeds = [
+    ['The kit', '/news/kit/', e => e.kind === 'kit', 'Releases of the GaiaLabs kit'], ['The tools', '/news/tools/', e => e.kind === 'tool', 'Releases of the GaiaLabs tools that run in the browser'],
+    ['All games', '/news/games/', e => e.kind === 'game', 'Releases and weekly progress of the GaiaLabs game maps'],
+    ...games.map(g => [g.title, `/news/games/${g.id}/`, e => e.kind === 'game' && e.tags[1] === g.id, `Releases and weekly progress of the map of ${g.title}`]),
+].map(([name, folder, of, about]) => { const own = news.filter(of); return [name + (own.some(isOut) ? '' : ' (nothing yet)'), writeFeeds(folder, own, { title: `${NEWS_TITLE}: ${name.replace(/^(The|All) /, m => m.toLowerCase())}`, id: folder.slice(1, -1), about })]; });
+const newsScript = '\n<script src="/news.js" type="module"></script>';
+page('/news/', { title: 'What’s new', section: 'About', scripts: newsScript, description: `Releases of the ${site.name} kit, game maps and tools, newest first, with Atom and JSON feeds.`, body: newsPage(news, { inline: line, feeds: FEEDS, others: partFeeds, unchecked, coming: comingBox(coming, { inline: line, box }) }) });
+writeFileSync(join(dist, 'news/news.json'), newsJson(news, sources, { tools }));
+{
+    // What a day showed when it was over stays: days.json of the live site has it, and the commit of dev up to which it was counted
+    const before = await live(site.url, '/news/dev/days.json'), closed = {}, days = [], url = '/news/dev/', title = `${site.name}: development`, about = 'What reached dev of gaia-games and gaia-kit, day by day';
+    for (const [key, { repo }] of Object.entries(sources)) {
+        const old = { closed: before?.closed?.[repo], entries: (before?.entries ?? []).filter(e => e.name === repo.split('/')[1]) };
+        const now = dev[key] ? daysOf(dev[key], { before: old, nameOf: id => key === 'kit' ? `@gaialabs/${id}` : games.find(g => g.id === id)?.title ?? id }) : old;
+        closed[repo] = now.closed;
+        days.push(...now.entries);
+    }
+    days.sort((a, b) => b.shippedAt.localeCompare(a.shippedAt) || a.id.localeCompare(b.id));
+    const feeds = writeFeeds(url, days, { page: url, title, id: 'news/dev', about });
+    page(url, { title: 'Development, day by day', section: 'About', scripts: newsScript, feeds: feeds.map(f => [...f, title]), description: `${about}: commits, change notes and merged branches.`, body: devPage(days, { inline: line, feeds, crumbs: crumbs([['/news/', 'What’s new']]) }) });
+    writeFileSync(join(dist, 'news/dev/days.json'), JSON.stringify({ format: 1, built: new Date().toISOString(), closed, entries: days.map(({ file, ...e }) => e) }, null, 2) + '\n');
+    console.log(`What's new: ${news.filter(e => e.state === 'shipped').length} shipped, ${coming.waiting.length} waiting, ${coming.notes.reduce((n, s) => n + s.lines.length, 0)} notes for the next versions, ${news.filter(e => e.state === 'listed').length} of weekly progress, ${days.length} days of dev`);
+}
+
 // ---- Games ----
 // The games were published as @gaialabs/<game>-baserom before 2026-12-29 (lib/news.mjs); their page names that package while npm has it
 const npm = Object.fromEntries(await Promise.all([...games.flatMap(g => [g.pkg.name, `${g.pkg.name}-baserom`]), '@gaialabs/core', '@gaialabs/analysis'].map(async n => [n, await npmVersion(n)])));
@@ -306,7 +351,7 @@ ${list('unreferenced', 'Nothing refers to it', 'Typed data without a known use, 
 }
 
 for (const g of games) {
-    const main = g.regions[0], url = `/games/${g.id}/`, version = npm[g.pkg.name], related = projects.filter(p => p.games?.includes(g.id));
+    const main = g.regions[0], url = `/games/${g.id}/`, version = npm[g.pkg.name], related = projects.filter(p => p.games?.includes(g.id)), gameFeeds = feedsAt(`/news/games/${g.id}/`), latest = news.filter(e => isOut(e) && e.kind === 'game' && e.tags[1] === g.id).slice(0, 3);
     const testText = r => ({ pass: `Passes${r.released === 'pass' ? `, also in the release of ${day(g.report.date)}` : ''}`, fail: 'Does not pass yet', unknown: 'Not tested yet' })[r.test];
     const of = s => s ? share(...s) : 'Unknown';
     const progressRow = r => { const m = r.metrics, setup = m.stage === 'setup'; return [hasProgress(r) ? `<a href="${progressUrl(g, r)}">${esc(r.title)}</a>` : esc(r.title), stageOf(r), m.milestone ? `<a href="/games/milestones/">${esc(milestoneLabel(m.milestone))}</a>` : '—', testText(r), ...(setup ? ['', '', '', ''] : [of(m.mapped), of(m.accuracy), of(m.named), of(m.documented)]), m.report ? day(m.changed) : '', setup || !m.report ? '' : trend(m)]; };
@@ -318,13 +363,14 @@ for (const g of games) {
         m.stage === 'setup' && `<p>${esc(r.title)}: ${stageOf(r)}. The ROM is known, and this is what its header says.</p>${headerTable(r)}`,
     ].filter(Boolean).join(''); };
     page(url, {
-        title: g.title, section: 'Games', description: `Map of ${g.regions.map(r => r.title).join(' and ')} for GaiaLabs: regions, state, version and documentation.`,
+        title: g.title, section: 'Games', feeds: gameFeeds.map(f => [...f, `${NEWS_TITLE}: ${g.title}`]), description: `Map of ${g.regions.map(r => r.title).join(' and ')} for GaiaLabs: regions, state, version and documentation.`,
         body: `<div class="wrap page">${crumbs([['/games/', 'Games']])}${game(g, { head: true, text: g.state ? inline(g.state, join(g.dir, 'README.md')) : '', label: `Map of the ${main.title} ROM: ${main.map.size / 65536} banks, coloured by what they hold. The table below has the numbers.` })}
 <h2 id="contents">What is in it</h2>${holds(g)}<p><a href="/games/contents/">Why a ROM has all this, and how the games compare</a></p>
 <h2 id="regions">Regions</h2><p>Mapped is a share of the ROM, accuracy a share of what is mapped, named a share of the labels. Documented is a share of what is mapped: the bytes whose routine, table or file has a name of its own, a note of 15 words or more and, in code, a comment for each few instructions. It measures how much of the map is explained by names, notes and comments, not whether they are correct. In the trend, the line is what is mapped and the dashed line what is verified. The milestone is the step of the work that the map has reached, as <a href="/games/milestones/">the ladder</a> measures it; a dash means it is not measured yet.</p>${table(['ROM', 'Stage', 'Milestone', 'Byte-exact test', '#Mapped', '#Accuracy', '#Named', '#Documented', 'Last changed', 'Trend'], g.regions.map(progressRow))}${g.regions.map(notes).join('')}
 <h2 id="roms">ROMs</h2>${table(['ROM', '#Size', '#Assembly files', '#Assets', '#Labels', 'Explore', 'CRC-32', 'Checksum in the header', 'SHA-1'], g.regions.map(r => [`<a href="/games/${g.id}/map/${r.key}/">${esc(r.title)}</a>`, mib(r.rom?.size ?? r.map.size), num(r.map.blocks.reduce((n, x) => n + x.items.length, 0)), num(r.map.files.reduce((n, x) => n + x.items.length, 0)), num(r.map.labels), r.metrics.stage === 'setup' ? '' : external(exploreUrl(g, r), 'Open in the explorer'), r.rom ? `<code>${r.rom.crc32}</code>` : '', r.rom ? `<code>${r.rom.checksum}</code>, ${r.rom.checksumMatches ? 'matches' : 'does not match'}` : '', `<code>${r.sha1}</code>`]))}
 ${g.regions.filter(r => r.extends).map(r => `<p>${esc(r.title)} builds on the ${g.regions.find(o => o.key === r.extends).name} map: it shares settings and record layouts with it. The table counts only what is mapped for each ROM itself.</p>`).join('')}
 ${g.about ? inline(g.about, join(g.dir, 'README.md')) : ''}
+<h2 id="news">What’s new</h2>${latest.length ? newsList(latest, line) : '<p>Nothing is released yet.</p>'}<p><a href="/news/">All news</a>. Feeds of this game: ${gameFeeds.map(([href, name]) => `<a href="${href}">${name}</a>`).join(' or ')}.</p>
 <h2 id="docs">Documentation</h2>${g.docs.length ? `<p><a href="/games/${g.id}/docs/">Read the ${esc(g.title)} docs</a>: ${num(g.docs.length)} ${g.docs.length === 1 ? 'page' : 'pages'}.</p>` : '<p>There are no docs for this game yet.</p>'}
 <h2 id="package">Version and package</h2>${table(['Where', 'Version'], [['gaia-games', esc(g.version) + (pages.has(join(g.dir, 'CHANGELOG.md')) ? `, <a href="/games/${g.id}/changelog/">changelog</a>` : '')], [`npm, <code>${esc(g.pkg.name)}</code>`, version ? external(`https://www.npmjs.com/package/${g.pkg.name}`, esc(version)) + (version === g.version ? '' : ', older than the repository') : version === null ? 'Not published yet' : 'Unknown: npm did not answer when this page was made'], ...(npm[`${g.pkg.name}-baserom`] ? [[`npm, before 2026-12-29, <code>${esc(g.pkg.name)}-baserom</code>`, external(`https://www.npmjs.com/package/${g.pkg.name}-baserom`, esc(npm[`${g.pkg.name}-baserom`]))]] : []), ['Needs <code>@gaialabs/core</code>', `${esc(g.minCore)} or later`]])}
 ${version === g.version ? `<pre><code>npm install ${esc(g.pkg.name)}</code></pre>` : ''}<p><a href="${sources.games.url}/tree/main/games/${g.id}">Open the folder on GitHub</a></p>
@@ -375,18 +421,6 @@ page('/projects/', {
 // ---- Tools that are part of this site ----
 address({ page, crumbs, games });
 
-// ---- What's new: released versions from the changelogs, shown once npm has them (lib/news.mjs) ----
-const unchecked = [];
-const news = await readNews({ site, sources, games, docPage: url => [...pages.values()].includes(url) ? url : undefined, warn: (text, pkg) => { warnings.push(text); if (pkg) unchecked.push(pkg); } });
-/** One changelog line as HTML, without the paragraph around it */
-const line = (text, file) => inline(text, file).trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1');
-page('/news/', { title: 'What’s new', section: 'About', description: `Releases of the ${site.name} kit and game maps, newest first, with Atom and JSON feeds.`, body: newsPage(news, { inline: line, feeds: FEEDS.map(([href, text]) => [href, text]), unchecked }) });
-const feedOptions = { site, inline: line, page: '/news/', title: NEWS_TITLE };
-writeFileSync(join(dist, 'news/feed.xml'), atom(news, { ...feedOptions, self: '/news/feed.xml' }));
-writeFileSync(join(dist, 'news/feed.json'), jsonFeed(news, { ...feedOptions, self: '/news/feed.json' }));
-writeFileSync(join(dist, 'news/news.json'), newsJson(news, sources));
-console.log(`What's new: ${news.filter(e => e.state === 'shipped').length} shipped, ${news.filter(e => e.state === 'done').length} waiting on npm`);
-
 // ---- Home, search, 404 ----
 const cover = games.find(g => g.id === 'iog') ?? games[0];
 page('/', {
@@ -403,6 +437,7 @@ ${mapSvg(cover.regions[0].map, `Map of the ${cover.title} ROM: every column is a
     ['/docs/mapping/', 'Map a ROM', 'Follow the guide, and prove your map with a byte-exact rebuild.', { picture: icon('flag', 'code') }],
 ].map(c => linkCard(...c)), '15rem')}</section>
 <section class="wrap"><h2>Games</h2><p>Every cover is the game’s own map. The more colour, the more of the ROM is mapped, and strong colours are supported by something else. ${exact} <a href="/games/milestones/">How far each map is</a>.</p>${covers(games)}</section>
+<section class="wrap band"><h2>What’s new</h2>${newsList(news.filter(e => e.state === 'shipped').slice(0, 3), line)}<p class="gl-actions">${button('Everything new, and the feeds', 'quiet', '/news/')}</p></section>
 <section class="wrap"><h2>Projects</h2>${cards(projects.filter(p => p.link && p.id !== 'gaia-games').map(p => projectCard(p, false)))}<p class="gl-actions">${button('All projects, and what is planned', 'quiet', '/projects/')}</p></section>
 <section class="wrap band gold"><h2>Join in</h2><p>Questions, ideas and bug reports are welcome, and you can help without writing code.</p><p class="gl-actions">${button('Join the Discord', 'paper', site.links.discord)}${button('Contribute', 'paper', '/contribute/')}${button('Support the work', 'paper', '/support/')}</p></section>`,
 });
@@ -478,7 +513,7 @@ ${withDocs.map(g => `    - [${g.title}](/games/${g.id}/llms.txt), ${num(ownDocs(
 | How do I change a game? | [Patch development](/docs/kit/patch-development/) |
 | What is in a ROM, kind by kind? | [What a game ROM is made of](/games/contents/) |
 | How far is each map? | [Milestones of a map](/games/milestones/), and the page of each game |
-| What changed lately? | [What’s new](/news/), also as [Atom](/news/feed.xml) and [JSON Feed](/news/feed.json) |
+| What changed lately? | [What’s new](/news/), also as [Atom](/news/feed.xml) and [JSON Feed](/news/feed.json), and [day by day on dev](/news/dev/) |
 
 The pages made from data, such as the exports, the files of a game folder, ROM contents and progress, are web pages only for now, and so are the pages of this site that are not docs, such as [Licenses and credits](/licenses/). Each game list gives the size of each copy, because a few run to several hundred KB.
 
