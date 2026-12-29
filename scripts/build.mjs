@@ -1,5 +1,6 @@
 // Builds the site into dist/: npm run build
 // The docs and game pages are made from `main` of gaia-games and gaia-kit (sources.mjs), the other pages from content/.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -485,6 +486,7 @@ The pages made from data, such as the exports, the files of a game folder, ROM c
 
 - [gaia-games](${sources.games.url}) holds the maps themselves: \`games/<id>/game.json\` and the files under \`regions/\`, and the reports of each map in [metrics/](${sources.games.url}/tree/main/metrics).
 - [/build.json](/build.json) names the commits of gaia-games and gaia-kit that this site was built from.
+- [/version.json](/version.json) names the version and commit of this site that is deployed, with the same commits of the sources.
 - The [ROM explorer](${site.links.explore}) shows what is inside a ROM in the browser, from your own copy.
 
 ## To change a map
@@ -514,6 +516,13 @@ writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 writeFileSync(join(dist, 'robots.txt'), `# AI agents: start at ${site.url}/agents/ or ${site.url}/llms.txt\nUser-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
 // The scheduled check of the workflow compares this with the sources
 writeFileSync(join(dist, 'build.json'), JSON.stringify({ time: new Date().toISOString(), sources: Object.fromEntries(Object.values(sources).map(s => [s.repo, s.commit])) }, null, 2) + '\n');
+// What is deployed, for /news/ and for anyone who checks: the site's own commit, its date as the site version (2026.12.27),
+// and the commits of the sources. Each web tool of GaiaLabs is meant to publish the same file.
+{
+    const own = (...args) => { try { return execFileSync('git', ['-C', root, ...args], { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return undefined; } };
+    const sha = own('rev-parse', 'HEAD'), date = own('log', '-1', '--format=%cs', 'HEAD');
+    writeFileSync(join(dist, 'version.json'), JSON.stringify({ name: 'gaialabs-hub', version: date?.split('-').map(Number).join('.') ?? null, sha: sha ?? null, builtAt: new Date().toISOString(), includes: Object.fromEntries(Object.values(sources).map(s => [s.repo, s.commit])) }, null, 2) + '\n');
+}
 
 const { createIndex, close } = await import('pagefind'), { index } = await createIndex();
 const { errors, page_count } = await index.addDirectory({ path: dist });
