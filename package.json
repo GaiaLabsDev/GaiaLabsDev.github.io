@@ -10,6 +10,7 @@
     "test": "node --test \"test/*.test.mjs\"",
     "check": "npm test && node scripts/check.mjs",
     "discord": "node scripts/discord.mjs",
+    "websub": "node scripts/websub.mjs",
     "preview": "node scripts/preview.mjs",
     "link-preview": "node scripts/link-preview.mjs"
   },

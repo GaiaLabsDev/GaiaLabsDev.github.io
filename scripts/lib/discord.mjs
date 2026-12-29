@@ -1,10 +1,11 @@
 // Discord: one message for the versions that a deploy adds to /news/. What is new is the difference between the news.json
 // of the live site and that of the build, so nothing has to be remembered elsewhere.
 const LIMIT = { lines: 6, line: 400, embed: 1500, message: 5500, embeds: 10 };   // Discord allows 6000 characters and 10 embeds in a message
-const COLOURS = { kit: 0x0a86dd, game: 0xffc61a };   // kind-code and gold of theme/tokens.mjs
+const COLOURS = { kit: 0x0a86dd, game: 0xffc61a, tool: 0x17a77b };   // kind-code, gold and kind-text of theme/tokens.mjs
 const DAYS = 7;
 
-/** The entries that are shipped in `after` and were not in `before`, the oldest first. None without a live news.json to compare
+/** Releases only: the weekly progress of a map has the state `listed` and never gets here.
+ * The entries that are shipped in `after` and were not in `before`, the oldest first. None without a live news.json to compare
  * with, and none that npm has had for more than a week: a mistake here must not post the whole history to the channel */
 export function newlyShipped(before, after, now = Date.now()) {
     if (!before?.entries?.length) return [];
