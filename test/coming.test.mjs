@@ -101,7 +101,9 @@ test('progress is in the feeds and on the page, and never goes to Discord', () =
 const LOG = '# Changelog\n\n## 0.3.0 (2026-12-30)\n\n- C\n\n## 0.10.0 (2026-12-29)\n\n- B\n\n## 0.2.0 (2026-12-27)\n\n- A\n', versions = parseChangelog(LOG.replace('0.3.0', '0.11.0'));
 test('a tool is out up to the version that its page runs, and keeps the time it was first seen', () => {
     const now = { version: '0.10.0', builtAt: '2026-12-29T10:00:00.000Z' };
-    assert.deepEqual(toolTimes(versions, now), { '0.10.0': now.builtAt, '0.2.0': '2026-12-27T00:00:00.000Z' });
+    assert.deepEqual(toolTimes(versions, now, {}, '0.2.0'), { '0.10.0': now.builtAt, '0.2.0': '2026-12-27T00:00:00.000Z' });
+    // Seen for the first time: it may have run for long
+    assert.equal(toolTimes(versions, now)['0.10.0'], '2026-12-29T00:00:00.000Z');
     assert.equal(toolTimes(versions, { ...now, builtAt: '2026-12-31T10:00:00.000Z' }, { '0.10.0': now.builtAt })['0.10.0'], now.builtAt);
     assert.deepEqual([toolTimes(versions, null), toolTimes(versions, { version: null }), toolTimes(versions, undefined)], [{}, {}, undefined]);
 });

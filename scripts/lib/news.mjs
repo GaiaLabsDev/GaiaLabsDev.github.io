@@ -92,11 +92,13 @@ export function subjects({ sources, games, docPage }) {
 const older = (a, b) => { const [x, y] = [a, b].map(v => v.split(/[-+]/)[0].split('.').map(Number)), i = x.findIndex((n, k) => n !== y[k]); return i >= 0 && x[i] < y[i]; };
 /** When each version of a site tool went live, in place of what npm says about a package. A tool has no registry: the
  * version that its page runs, from its version.json, is out, and so is every older one.
- * @param now its version.json: null when there is none, undefined when it did not answer @param dates of the last deploy by version */
-export function toolTimes(versions, now, dates = {}) {
+ * @param now its version.json: null when there is none, undefined when it did not answer @param dates of the last deploy by version
+ * @param seen the version it ran at the last deploy. Without one, nobody knows since when it runs this one: its page is built again
+ * and again, so `builtAt` says nothing about that, and the date in the changelog counts */
+export function toolTimes(versions, now, dates = {}, seen) {
     if (now === undefined) return undefined;
     if (!/^\d+(\.\d+)+/.test(now?.version ?? '')) return {};
-    return Object.fromEntries(versions.filter(v => !older(now.version, v.version)).map(v => [v.version, dates[v.version] ?? (v.version === now.version && now.builtAt ? now.builtAt : `${v.date}T00:00:00.000Z`)]));
+    return Object.fromEntries(versions.filter(v => !older(now.version, v.version)).map(v => [v.version, dates[v.version] ?? (seen && seen !== now.version && v.version === now.version && now.builtAt ? now.builtAt : `${v.date}T00:00:00.000Z`)]));
 }
 /** The site tools that say in content/projects.json where their news are: `"news": { "version": "<address of version.json>" }`.
  * Their changelog is CHANGELOG.md on main of their repository, or `news.changelog` there */
@@ -176,7 +178,7 @@ export async function readNews({ site, sources, games, projects = [], docPage, w
         const old = [...previous.values()].filter(e => e.kind === 'tool' && e.tags[1] === s.key);
         if (s.text === undefined) { warn(`The changelog of ${s.title} could not be read: its entries stay as they were`); entries.push(old); continue; }
         if (s.text === null) continue;   // it has none yet
-        const own = entriesOf(s, { npm: { [s.pkg]: toolTimes(parseChangelog(s.text), s.now, Object.fromEntries(old.filter(e => e.shippedAt).map(e => [e.version, e.shippedAt]))) }, previous, tags: tags.get(s.source.repo) });
+        const own = entriesOf(s, { npm: { [s.pkg]: toolTimes(parseChangelog(s.text), s.now, Object.fromEntries(old.filter(e => e.shippedAt).map(e => [e.version, e.shippedAt])), before?.tools?.[s.key]) }, previous, tags: tags.get(s.source.repo) });
         waiting.push(...own.filter(e => e.state === 'done'));
         entries.push(own);
     }
