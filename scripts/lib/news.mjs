@@ -41,6 +41,24 @@ function tagsOf(repo) {
     catch { return new Set(); }
 }
 
+// On 2026-12-29 the games went from @gaialabs/<game>-baserom to @gaialabs/<game>, and their versions started again. The first
+// version of a new name says so in its note; every version below it was published under the old name, with tags <game>-v<version>.
+// A changelog without that note was written before the rename: what it dates before then is of the old name.
+export const RENAMED = '2026-12-29';
+const RENAME_NOTE = /The first version as (@[\w./-]+?)\. Before, the map was published as (@[\w./-]+?)\./;
+
+/** The package each version of a changelog was published as, and its tag. `versions` newest first, as parseChangelog gives them */
+export function packagesOf(s, versions) {
+    if (s.kind !== 'game') return versions.map(v => ({ pkg: s.pkg, tag: `${s.key}-v${v.version}` }));
+    const marked = versions.some(v => RENAME_NOTE.test(v.note));
+    let pkg = s.pkg;
+    return versions.map(v => {
+        const own = marked ? pkg : v.date < RENAMED ? `${s.pkg}-baserom` : s.pkg, m = RENAME_NOTE.exec(v.note);
+        if (m) pkg = m[2];
+        return { pkg: own, tag: own === s.pkg ? `${s.key}@${v.version}` : `${s.key}-v${v.version}` };
+    });
+}
+
 /** Everything that has a changelog of releases: the packages of gaia-kit and the games of gaia-games */
 export function subjects({ sources, games, docPage }) {
     const kitDir = join(sources.kit.dir, 'packages'), list = [];
@@ -56,16 +74,22 @@ export function subjects({ sources, games, docPage }) {
 }
 
 /** The versions of one subject, newest first, with their state: done, shipped, or skipped when one never reached npm and a newer one did.
+ * Each version is of the package it was published as (packagesOf), and npm is asked under that name.
  * The state comes from npm; without an answer (undefined) it is taken from the last deploy, and an entry never goes back from Shipped.
- * @param npm when each version went live, @param previous entries of the deployed news.json by id, @param tags those of the repository */
+ * @param npm by package name, when each version went live, @param previous entries of the deployed news.json by id, @param tags those of the repository */
 export function entriesOf(s, { npm, previous, tags }) {
-    const list = parseChangelog(read(s.file)).map(v => {
-        const id = `${AUTHORITY}:${s.path}/${v.version}`, old = previous.get(id);
-        let state = 'done', shippedAt = npm?.[v.version];
+    const versions = parseChangelog(read(s.file)), packages = packagesOf(s, versions);
+    const former = new Set(versions.filter((v, i) => packages[i].pkg !== s.pkg).map(v => v.version));
+    const list = versions.map((v, i) => {
+        const { pkg, tag } = packages[i];
+        // A version of the current name that an older name also had (blazer 1.1.0 twice) gets the name in its id, so both keep their own
+        const path = pkg === s.pkg && former.has(v.version) ? `${s.path}/${pkg.split('/').pop()}@${v.version}` : `${s.path}/${v.version}`;
+        const id = `${AUTHORITY}:${path}`, old = previous.get(id), times = npm?.[pkg];
+        let state = 'done', shippedAt = times?.[v.version];
         if (shippedAt) state = 'shipped';
-        else if (old?.state === 'shipped' || (npm === undefined && old)) ({ state, shippedAt } = old);
+        else if (old?.state === 'shipped' || (times === undefined && old)) ({ state, shippedAt } = old);
         return {
-            id, anchor: `${s.path.replace('/', '-')}-${v.version}`.replaceAll('.', '-'), kind: s.kind, subject: s.pkg, name: s.title, version: v.version, state,
+            id, anchor: path.replace(/[/@.]/g, '-'), kind: s.kind, subject: pkg, tag, name: s.title, version: v.version, state,
             doneAt: v.date, shippedAt, title: `${s.title} ${v.version}`, note: v.note, sections: v.sections, file: s.file, links: {}, tags: [s.kind, s.key],
         };
     });
@@ -73,9 +97,9 @@ export function entriesOf(s, { npm, previous, tags }) {
     if (newest >= 0) for (const e of list.slice(newest + 1)) if (e.state === 'done') e.state = 'skipped';
     list.forEach((e, i) => {
         // What changed is measured from the version before it that people could install
-        const tag = `${s.key}-v${e.version}`, older = list.slice(i + 1).find(o => o.state === 'shipped'), olderTag = older && `${s.key}-v${older.version}`;
+        const tag = e.tag, older = list.slice(i + 1).find(o => o.state === 'shipped'), olderTag = older?.tag;
         e.links = {
-            page: s.page, changelog: s.changelog ?? `${s.source.url}/blob/main/${s.sourcePath}`, npm: `https://www.npmjs.com/package/${s.pkg}/v/${e.version}`,
+            page: s.page, changelog: s.changelog ?? `${s.source.url}/blob/main/${s.sourcePath}`, npm: `https://www.npmjs.com/package/${e.subject}/v/${e.version}`,
             release: tags.has(tag) ? `${s.source.url}/releases/tag/${tag}` : undefined,
             compare: tags.has(tag) && tags.has(olderTag) ? `${s.source.url}/compare/${olderTag}...${tag}` : undefined,
         };
@@ -89,8 +113,11 @@ export async function readNews({ site, sources, games, docPage, warn }) {
     const previous = new Map((before?.entries ?? []).map(e => [e.id, e])), tags = new Map(list.map(s => [s.source.repo, undefined]));
     for (const repo of tags.keys()) tags.set(repo, tagsOf(repo));
     const entries = await Promise.all(list.map(async s => {
-        const npm = await npmTimes(s.pkg);
-        if (npm === undefined) warn(`npm did not answer for ${s.pkg}: its entries keep the state of the last deploy`, s.pkg);
+        const names = new Set([s.pkg, ...packagesOf(s, parseChangelog(read(s.file))).map(p => p.pkg)]), npm = {};
+        for (const name of names) {
+            npm[name] = await npmTimes(name);
+            if (npm[name] === undefined) warn(`npm did not answer for ${name}: its entries keep the state of the last deploy`, name);
+        }
         return entriesOf(s, { npm, previous, tags: tags.get(s.source.repo) });
     }));
     return entries.flat().sort((a, b) => (b.shippedAt ?? b.doneAt).localeCompare(a.shippedAt ?? a.doneAt) || a.id.localeCompare(b.id));

@@ -41,7 +41,7 @@ mkdirSync(join(dir, 'packages/plain'), { recursive: true });
 writeFileSync(join(dir, 'packages/core/CHANGELOG.md'), LOG);
 const [core, ...others] = subjects({ sources: { kit: { dir, repo: 'o/kit', url: 'https://github.com/o/kit' } }, games: [], docPage: () => undefined });
 const TIMES = { '1.0.0': '2026-12-24T10:00:00.000Z', '1.2.0': '2026-12-26T10:00:00.000Z' };
-const make = (npm, previous = new Map(), tags = new Set()) => entriesOf(core, { npm, previous, tags });
+const make = (npm, previous = new Map(), tags = new Set()) => entriesOf(core, { npm: npm && { '@gaialabs/core': npm }, previous, tags });
 const states = list => Object.fromEntries(list.map(e => [e.version, e.state]));
 const inline = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>');
 
@@ -87,3 +87,74 @@ test('a long list is folded on the page, and whole in the feeds', () => {
     assert.ok(!body(30).includes('<details>'));
 });
 test('news.json holds no path of this computer', () => assert.ok(!newsJson(make(TIMES), {}).includes('gaia-news-')));
+
+// The games were @gaialabs/<game>-baserom until 2026-12-29; their versions started again under @gaialabs/<game>
+const GAME_OLD = `# Changelog
+
+## 1.1.0 (2026-12-28)
+
+- Japanese ROM
+
+## 1.0.0 (2026-12-24)
+
+- First map
+`;
+const GAME_NEW = GAME_OLD.replace('# Changelog\n', `# Changelog
+
+## 0.9.0 (2026-12-30)
+
+- More names
+
+## 0.8.0 (2026-12-29)
+
+The first version as @gaialabs/blazer. Before, the map was published as @gaialabs/blazer-baserom.
+
+- Renamed
+
+## 1.1.0 (2026-12-31)
+
+- Never used: below the note, a later date does not matter
+`).replace('## 1.1.0 (2026-12-28)\n\n- Japanese ROM\n\n', '');
+const gameOf = (id, log) => {
+    const gdir = join(dir, 'games', id);
+    mkdirSync(gdir, { recursive: true });
+    writeFileSync(join(gdir, 'CHANGELOG.md'), log);
+    return subjects({ sources: { kit: { dir: join(dir, 'none') }, games: { dir, repo: 'o/games', url: 'https://github.com/o/games' } }, games: [{ id, dir: gdir, pkg: { name: `@gaialabs/${id}` }, title: id }], docPage: () => undefined })[0];
+};
+const OLD_TIMES = { '1.0.0': '2026-12-24T10:00:00.000Z', '1.1.0': '2026-12-28T10:00:00.000Z' };
+test('a game changelog written before the rename is all of the -baserom package', () => {
+    const list = entriesOf(gameOf('iog', GAME_OLD), { npm: { '@gaialabs/iog': {}, '@gaialabs/iog-baserom': OLD_TIMES }, previous: new Map(), tags: new Set(['iog-v1.0.0', 'iog-v1.1.0']) });
+    assert.deepEqual(list.map(e => [e.version, e.subject, e.state, e.tag]), [['1.1.0', '@gaialabs/iog-baserom', 'shipped', 'iog-v1.1.0'], ['1.0.0', '@gaialabs/iog-baserom', 'shipped', 'iog-v1.0.0']]);
+    assert.equal(list[0].links.npm, 'https://www.npmjs.com/package/@gaialabs/iog-baserom/v/1.1.0');
+    assert.equal(list[0].links.release, 'https://github.com/o/games/releases/tag/iog-v1.1.0');
+    assert.equal(list[0].links.compare, 'https://github.com/o/games/compare/iog-v1.0.0...iog-v1.1.0');
+    assert.equal(list[0].id, 'tag:gaialabsdev.github.io,2026:games/iog/1.1.0');   // as deployed before the rename
+});
+test('the note of the first new version splits a game changelog between the two packages', () => {
+    const tags = new Set(['blazer-v1.0.0', 'blazer-v1.1.0', 'blazer@0.8.0']);
+    const list = entriesOf(gameOf('blazer', GAME_NEW), { npm: { '@gaialabs/blazer': { '0.8.0': '2026-12-29T10:00:00.000Z' }, '@gaialabs/blazer-baserom': OLD_TIMES }, previous: new Map(), tags });
+    assert.deepEqual(list.map(e => [e.version, e.subject, e.state, e.tag]), [
+        ['0.9.0', '@gaialabs/blazer', 'done', 'blazer@0.9.0'], ['0.8.0', '@gaialabs/blazer', 'shipped', 'blazer@0.8.0'],
+        ['1.1.0', '@gaialabs/blazer-baserom', 'shipped', 'blazer-v1.1.0'], ['1.0.0', '@gaialabs/blazer-baserom', 'shipped', 'blazer-v1.0.0'],
+    ]);
+    const [, renamed, old] = list;
+    assert.equal(renamed.links.npm, 'https://www.npmjs.com/package/@gaialabs/blazer/v/0.8.0');
+    assert.equal(renamed.links.release, 'https://github.com/o/games/releases/tag/blazer@0.8.0');
+    assert.equal(renamed.links.compare, 'https://github.com/o/games/compare/blazer-v1.1.0...blazer@0.8.0');
+    assert.equal(old.links.npm, 'https://www.npmjs.com/package/@gaialabs/blazer-baserom/v/1.1.0');
+    assert.equal(old.links.release, 'https://github.com/o/games/releases/tag/blazer-v1.1.0');
+});
+test('a version of the new name that the old name also had keeps its own id', () => {
+    const log = GAME_NEW.replace('## 0.9.0 (2026-12-30)', '## 1.0.0 (2027-01-10)');
+    const list = entriesOf(gameOf('terranigma', log), { npm: {}, previous: new Map(), tags: new Set() });
+    const ids = list.map(e => e.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(list[0].id, 'tag:gaialabsdev.github.io,2026:games/terranigma/terranigma@1.0.0');
+    assert.equal(list[0].anchor, 'games-terranigma-terranigma-1-0-0');
+    assert.equal(list.at(-1).id, 'tag:gaialabsdev.github.io,2026:games/terranigma/1.0.0');
+});
+test('a game never published as -baserom has only the new name', () => {
+    const list = entriesOf(gameOf('brainlord', '# Changelog\n\n## 0.1.0 (2027-01-02)\n\n- First\n'), { npm: { '@gaialabs/brainlord': {} }, previous: new Map(), tags: new Set() });
+    assert.deepEqual(list.map(e => [e.subject, e.tag, e.id]), [['@gaialabs/brainlord', 'brainlord@0.1.0', 'tag:gaialabsdev.github.io,2026:games/brainlord/0.1.0']]);
+});
+test('kit packages keep their name and tags', () => assert.deepEqual(make(TIMES).map(e => [e.subject, e.tag]), [['@gaialabs/core', 'core-v1.2.0'], ['@gaialabs/core', 'core-v1.1.0'], ['@gaialabs/core', 'core-v1.0.0']]));
