@@ -55,7 +55,7 @@ It needs Chrome or Edge, so it is kept in the repository. The build puts a hash 
 
 ## What's new
 
-`/news/` lists every released version of the gaia-kit packages and the gaia-games maps, newest first, with an Atom feed (`/news/feed.xml`) and a JSON Feed (`/news/feed.json`). Every page names both feeds in its head. It is made by `scripts/lib/news.mjs`:
+`/news/` lists every released version of the gaia-kit packages, the gaia-games maps and the site tools, newest first, and the weekly progress of the maps, with an Atom feed (`/news/feed.xml`) and a JSON Feed (`/news/feed.json`). Every page names both feeds in its head. The same two files are in `/news/kit/`, `/news/tools/`, `/news/games/` and `/news/games/<id>/` for one part only. A game page shows the three newest entries of its game, the home page the three newest releases. It is made by `scripts/lib/news.mjs`:
 
 - An entry is a `## 1.2.0 (2026-12-24)` section of a changelog on `main`: `packages/*/CHANGELOG.md` in gaia-kit, `games/*/CHANGELOG.md` in gaia-games. Commits never become entries, and `## Unreleased` is not shown.
 - A version is listed once npm shows it, with the time npm gives as its date. A version on `main` that npm does not have yet waits; one that never reached npm while a newer one did is skipped.
@@ -63,7 +63,40 @@ It needs Chrome or Edge, so it is kept in the repository. The build puts a hash 
 - Ids are `tag:` URIs without the address of the site, so a new domain does not show old entries again in feed readers.
 - The hourly run also rebuilds when npm now has a version that `news.json` still lists as waiting.
 - The page folds a list of more than 8 changes after the first 6; the feeds hold all of them. The lines come from the change notes in commit messages, or from a text under `## Unreleased` (gaia-kit `AGENTS.md`, "Change notes" and "Prepare a release"). Releases up to 2026-12-27 still list their commits.
-- `test/news.test.mjs` tests it without the network.
+- `test/news.test.mjs` and `test/coming.test.mjs` test it without the network.
+- `static/news.js` marks as "New" what was not on the page when this browser last opened it. The list stays in the browser (`localStorage`), and the first visit marks nothing.
+
+### Coming next
+
+The box at the top of `/news/` lists the versions that are in a changelog but not on npm yet, and the change notes on `dev` since the last release of each package and game. A text under `## Unreleased` takes the place of the notes, as in a release. Without either, the box is not there. The commit of a release is found by its tag, or else by its subject, `Release core 1.3.0`.
+
+### Development, day by day
+
+`/news/dev/` has one entry a day for each of gaia-games and gaia-kit, with feeds of its own: the number of commits on `dev` without merges, the change notes, and the merged branches (`scripts/lib/devlog.mjs`). For this the build also reads the commit messages of `dev`, without the files (`.sources/*-dev.git`).
+
+- A day is in UTC and gets its entry when it is over, so the hourly run rebuilds the site once after midnight UTC.
+- An entry does not change any more. `/news/dev/days.json` keeps the entries and the commit up to which they count; what is pushed later with an older date counts on the next day.
+
+### Weekly progress
+
+A region gets an entry for each week, Monday to Sunday, in which its Mapped, Accuracy or Named number moved by a point or more, up or down (`scripts/lib/progress.mjs`, from `metrics/<game>/<region>.history.json` on `main`). When only the rules of measuring changed, and the map did not, it does not count. These entries have the state `listed` instead of `shipped` in `news.json`, which keeps them off Discord. The page folds the progress of a week when more than two maps have some.
+
+### Site tools
+
+A site tool has no npm package, so two files take its place, and an entry in `content/projects.json` turns it on:
+
+```json
+"news": { "version": "https://gaialabsdev.github.io/explore/version.json" }
+```
+
+1. `CHANGELOG.md` on `main` of its `repo`, with sections such as `## 0.3.0 (2026-12-30)`. `"changelog"` beside `"version"` names another path.
+2. `version.json` on its live site, written by its build: `{ "version": "0.3.0", "builtAt": "2026-12-30T10:00:00.000Z" }`. This site publishes the same file.
+
+A version is out when the live site runs it or a newer one. The hourly run rebuilds this site when that version changes. The ROM explorer is turned on and has neither file yet, so it has no entries. The map editor and the sprite viewer need the same line, and their `repo`, once they have an address.
+
+### WebSub
+
+After a deploy, the job `websub` tells a public hub (`hub` in `content/site.json`) which feeds changed (`scripts/websub.mjs`). Feed readers that support [WebSub](https://www.w3.org/TR/websub/) then hear of a new entry at once instead of at their next look. It needs no account and no secret, and waits up to five minutes until the live site gives out the new files. When the hub does not answer, the run shows a warning and nothing else is lost. After `npm run build`, `npm run websub` lists the feeds that a deploy would send, and sends nothing.
 
 ### Discord
 
@@ -74,7 +107,7 @@ Once, to turn it on:
 1. In Discord: Edit channel, Integrations, Webhooks, New webhook. Give it a name and a picture, and copy its address. Whoever has the address can post to the channel, so keep it out of files and chats.
 2. On GitHub, in this repository: Settings, Secrets and variables, Actions, New repository secret, with the name `DISCORD_WEBHOOK`.
 
-Without the secret, nothing is posted. After `npm run build`, `npm run discord` shows what a deploy would post, and `npm run discord -- --example=3` how the newest three entries would read; neither sends anything. When the job "discord" fails, "Re-run failed jobs" posts again.
+Only releases are posted, never the weekly progress or the days of `dev`. Without the secret, nothing is posted. After `npm run build`, `npm run discord` shows what a deploy would post, and `npm run discord -- --example=3` how the newest three entries would read; neither sends anything. When the job "discord" fails, "Re-run failed jobs" posts again.
 
 ## Style guide
 

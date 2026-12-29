@@ -41,7 +41,7 @@
   },
   {
     "id": "explore", "kind": "tool", "title": "ROM explorer", "status": "Live", "tone": "ok", "icon": ["lens", "tilemap"], "repo": "GaiaLabsDev/explore", "license": "GPL-3.0-or-later",
-    "link": { "text": "Open the explorer", "href": "https://gaialabsdev.github.io/explore/" },
+    "link": { "text": "Open the explorer", "href": "https://gaialabsdev.github.io/explore/" }, "news": { "version": "https://gaialabsdev.github.io/explore/version.json" },
     "summary": "Open your own ROM and fly over the whole cartridge, from its banks down to single bytes, with the names and notes of our maps. The ROM stays on your device."
   },
   {

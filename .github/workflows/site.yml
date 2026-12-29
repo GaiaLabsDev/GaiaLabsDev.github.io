@@ -28,6 +28,7 @@ jobs:
     outputs:
       publish: ${{ steps.upload.outcome == 'success' }}
       messages: ${{ steps.discord.outputs.messages }}
+      feeds: ${{ steps.websub.outputs.feeds }}
     steps:
       # Scheduled runs start from the default branch (dev), but only main is published
       - uses: actions/checkout@v6
@@ -53,6 +54,11 @@ jobs:
         if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || steps.changed.outputs.build == 'true') && hashFiles('scripts/discord.mjs') != ''
         continue-on-error: true
         run: node scripts/discord.mjs
+      # Which feeds this deploy changes, also compared with the live site before it
+      - id: websub
+        if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || steps.changed.outputs.build == 'true') && hashFiles('scripts/websub.mjs') != ''
+        continue-on-error: true
+        run: node scripts/websub.mjs
       - id: upload
         if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || steps.changed.outputs.build == 'true')
         uses: actions/upload-pages-artifact@v5
@@ -72,6 +78,25 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Tells the public WebSub hub which feeds changed, once the live site has them. No secret; a hub that is down gives a warning only
+  websub:
+    needs: [build, deploy]
+    if: needs.build.outputs.feeds != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node scripts/websub.mjs --publish
+        env:
+          FEEDS: ${{ needs.build.outputs.feeds }}
 
   # New versions on /news/, posted once the page is live. Without the secret it posts nothing.
   # It failed: "Re-run failed jobs" posts them again; the next run does not, because the site has them by then
