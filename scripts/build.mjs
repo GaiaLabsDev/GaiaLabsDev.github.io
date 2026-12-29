@@ -224,7 +224,8 @@ page('/docs/', {
 });
 
 // ---- Games ----
-const npm = Object.fromEntries(await Promise.all([...games.map(g => g.pkg.name), '@gaialabs/core', '@gaialabs/analysis'].map(async n => [n, await npmVersion(n)])));
+// The games were published as @gaialabs/<game>-baserom before 2026-12-29 (lib/news.mjs); their page names that package while npm has it
+const npm = Object.fromEntries(await Promise.all([...games.flatMap(g => [g.pkg.name, `${g.pkg.name}-baserom`]), '@gaialabs/core', '@gaialabs/analysis'].map(async n => [n, await npmVersion(n)])));
 const exact = 'Byte-exact means that the map rebuilds the original ROM without a single changed byte.';
 const measures = `<ul><li><b>Mapped:</b> the share of the ROM with a type that says what it is.</li><li><b>Accuracy:</b> the share of that which something else supports, such as code that leads there.</li><li><b>Named:</b> the share of labels with a name of their own.</li><li><b>Documented:</b> the share of what is mapped whose routine, table or file has a name, a note of some length and, in code, comments. It measures how much is explained, not whether the explanations are right.</li></ul>`;
 const started = games.flatMap(g => g.regions.filter(r => r.metrics.stage !== 'setup').map(r => ({ g, r })));
@@ -324,7 +325,7 @@ for (const g of games) {
 ${g.regions.filter(r => r.extends).map(r => `<p>${esc(r.title)} builds on the ${g.regions.find(o => o.key === r.extends).name} map: it shares settings and record layouts with it. The table counts only what is mapped for each ROM itself.</p>`).join('')}
 ${g.about ? inline(g.about, join(g.dir, 'README.md')) : ''}
 <h2 id="docs">Documentation</h2>${g.docs.length ? `<p><a href="/games/${g.id}/docs/">Read the ${esc(g.title)} docs</a>: ${num(g.docs.length)} ${g.docs.length === 1 ? 'page' : 'pages'}.</p>` : '<p>There are no docs for this game yet.</p>'}
-<h2 id="package">Version and package</h2>${table(['Where', 'Version'], [['gaia-games', esc(g.version) + (pages.has(join(g.dir, 'CHANGELOG.md')) ? `, <a href="/games/${g.id}/changelog/">changelog</a>` : '')], [`npm, <code>${esc(g.pkg.name)}</code>`, version ? external(`https://www.npmjs.com/package/${g.pkg.name}`, esc(version)) + (version === g.version ? '' : ', older than the repository') : version === null ? 'Not published yet' : 'Unknown: npm did not answer when this page was made'], ['Needs <code>@gaialabs/core</code>', `${esc(g.minCore)} or later`]])}
+<h2 id="package">Version and package</h2>${table(['Where', 'Version'], [['gaia-games', esc(g.version) + (pages.has(join(g.dir, 'CHANGELOG.md')) ? `, <a href="/games/${g.id}/changelog/">changelog</a>` : '')], [`npm, <code>${esc(g.pkg.name)}</code>`, version ? external(`https://www.npmjs.com/package/${g.pkg.name}`, esc(version)) + (version === g.version ? '' : ', older than the repository') : version === null ? 'Not published yet' : 'Unknown: npm did not answer when this page was made'], ...(npm[`${g.pkg.name}-baserom`] ? [[`npm, before 2026-12-29, <code>${esc(g.pkg.name)}-baserom</code>`, external(`https://www.npmjs.com/package/${g.pkg.name}-baserom`, esc(npm[`${g.pkg.name}-baserom`]))]] : []), ['Needs <code>@gaialabs/core</code>', `${esc(g.minCore)} or later`]])}
 ${version === g.version ? `<pre><code>npm install ${esc(g.pkg.name)}</code></pre>` : ''}<p><a href="${sources.games.url}/tree/main/games/${g.id}">Open the folder on GitHub</a></p>
 ${related.length ? `<h2 id="related">Mods and tools</h2><ul>${related.map(p => `<li><a href="/projects/${p.kind === 'retranslation' ? `${p.id}/` : `#${p.id}`}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`).join('')}</ul>` : ''}
 ${g.credits.length ? `<h2 id="credits">Credits</h2><ul>${g.credits.map(c => `<li>${credit(c, ': ', 'see the notice')}</li>`).join('')}</ul>` : ''}
