@@ -131,6 +131,17 @@ Once, on GitHub:
 1. Settings, Pages: set the source to "GitHub Actions".
 2. Settings, Environments, `github-pages`: allow both `main` and `dev` to deploy. Scheduled runs belong to the default branch, `dev`, but they build `main`.
 
+### Rebuild within minutes
+
+The Publish workflows of gaia-games and gaia-kit ask this site to rebuild after every merge to `main` and after every publish to npm (a `repository_dispatch` of the type `sources-changed`), so `/news/` and the docs follow within minutes. `GITHUB_TOKEN` cannot start a workflow in another repository, so they use a GitHub App of the organization. Until it exists they skip that step, and the hourly run below still finds every change. Once, on GitHub:
+
+1. Organization settings, Developer settings, GitHub Apps, New GitHub App: any name, such as "GaiaLabs site rebuild"; no webhook; Repository permissions, Contents: Read and write; nothing else. Only this organization may install it.
+2. Install it on the organization, for the repository `GaiaLabsDev.github.io` only.
+3. In the app, generate a private key.
+4. In gaia-games and in gaia-kit, Settings, Secrets and variables, Actions: the variable `NEWS_APP_ID` (the App ID) and the secret `NEWS_APP_KEY` (the whole private key file).
+
+The app can do nothing but write to this repository, and the build reads every source itself: the payload of the event only names, in the log, who asked.
+
 GitHub turns the schedule off after 60 days without activity in this repository; the Actions tab turns it on again. When the address of the site changes, change `url` in `content/site.json`.
 
 ## Support

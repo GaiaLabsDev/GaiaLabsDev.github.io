@@ -1,6 +1,8 @@
 # Builds the site and publishes what is on main.
 # The hourly run rebuilds it after gaia-games or gaia-kit changed on main; it needs no secret in those repositories.
 # To rebuild at once, start this workflow by hand, or send a repository_dispatch event of the type "sources-changed".
+# The Publish workflows of gaia-games and gaia-kit send that event after a merge to main and after a publish, through
+# the GitHub App of the site; a newer waiting run replaces an older one, so a burst of them builds at most twice.
 name: Site
 on:
   push:
