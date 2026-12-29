@@ -1,5 +1,5 @@
 {
-  "url": "https://gaialabsdev.github.io",
+  "url": "https://gaia.studio",
   "name": "GaiaLabs",
   "description": "Open-source tools and maps that turn your own SNES ROM into readable assembly, text and graphics, and build a ROM from them again.",
   "pictureAlt": "The GaiaLabs logo, an Earth on a chip, above the words: Take a SNES game apart. Put it back together. Below, the colored map of a ROM.",
@@ -8,7 +8,7 @@
   "links": {
     "discord": "https://discord.com/invite/TbeN7YA2F7",
     "github": "https://github.com/GaiaLabsDev",
-    "explore": "https://gaialabsdev.github.io/explore/",
+    "explore": "https://gaia.studio/explore/",
     "email": "admin@gaia.studio"
   },
   "social": [
