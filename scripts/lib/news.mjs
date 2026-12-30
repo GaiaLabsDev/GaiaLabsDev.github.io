@@ -104,8 +104,8 @@ export function toolTimes(versions, now, dates = {}, seen) {
  * Their changelog is CHANGELOG.md on main of their repository, or `news.changelog` there */
 export const readTools = (projects, { get = live, getText = fetchText } = {}) => Promise.all(projects.filter(p => p.news).map(async p => {
     const path = p.news.changelog ?? 'CHANGELOG.md', url = `https://github.com/${p.repo}`;
-    const [text, now] = await Promise.all([getText(`https://raw.githubusercontent.com/${p.repo}/main/${path}`), get(p.news.version, '')]);
-    return { kind: 'tool', key: p.id, path: `tools/${p.id}`, pkg: p.id, title: p.title, text, now, source: { repo: p.repo, url }, sourcePath: path, page: p.link?.href ?? '/projects/#tools', changelog: `${url}/blob/main/${path}` };
+    const [text, now] = await Promise.all([getText(`https://raw.githubusercontent.com/${p.repo}/HEAD/${path}`), get(p.news.version, '')]);
+    return { kind: 'tool', key: p.id, path: `tools/${p.id}`, pkg: p.id, title: p.title, text, now, source: { repo: p.repo, url }, sourcePath: path, page: p.link?.href ?? '/projects/#tools', changelog: `${url}/blob/HEAD/${path}` };
 }));
 
 /** The versions of one subject, newest first, with their state: done, shipped, or skipped when one never reached npm and a newer one did.
