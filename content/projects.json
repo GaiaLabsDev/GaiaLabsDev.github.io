@@ -60,8 +60,9 @@
     "summary": "A fork of the emulator Mesen Community Edition. It adds a server through which AI tools can run, inspect and debug a game, and tools for tool-assisted runs."
   },
   {
-    "id": "gaia-mapper", "kind": "tool", "title": "Map editor", "status": "Being reworked", "tone": "open", "icon": ["tiles", "text"], "games": ["iog"], "license": "GPL-3.0-or-later",
-    "summary": "A browser editor for the tilesets and tilemaps of Illusion of Gaia. Planned: load the graphics from your own ROM, then return here at a new address."
+    "id": "gaia-mapper", "kind": "tool", "title": "Map editor", "status": "Live", "tone": "ok", "icon": ["tiles", "text"], "repo": "GaiaLabsDev/mapper", "games": ["iog", "blazer", "robotrek"], "license": "GPL-3.0-or-later",
+    "link": { "text": "Open the map editor", "href": "https://gaialabsdev.github.io/mapper/" }, "news": { "version": "https://gaialabsdev.github.io/mapper/version.json" },
+    "summary": "Open your own ROM and edit its maps and metatiles in the browser, then export the files. Illusion of Gaia, Soul Blazer and Robotrek open scene by scene, as the game loads them; other mapped games one file at a time. The ROM stays on your device."
   },
   {
     "id": "gaia-spriter", "kind": "tool", "title": "Sprite viewer", "status": "Being reworked", "tone": "open", "icon": ["figure", "gfx"], "games": ["iog"], "license": "GPL-3.0-or-later",
