@@ -16,7 +16,7 @@ const ids = new Map([...pages].map(([url, html]) => {
 }));
 const { url: home, hub } = json(join(import.meta.dirname, '../content/site.json'));
 /** Folders of the site that other repositories of the organization serve */
-const OTHERS = ['explore', 'ide', 'mapper', 'spriter', 'gaia-games', 'gaia-kit', 'gaia-gallery'];
+const OTHERS = ['explore', 'ide', 'mapper', 'colour-math', 'spriter', 'gaia-games', 'gaia-kit', 'gaia-gallery'];
 /** Tags for shared links: every page has each of them once, with a text, and the picture exists in the size it claims */
 const SHARE = ['og:site_name', 'og:type', 'og:title', 'og:description', 'og:url', 'og:image', 'og:image:type', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:card', 'twitter:site', 'theme-color', 'description'];
 for (const [url, html] of pages) {
