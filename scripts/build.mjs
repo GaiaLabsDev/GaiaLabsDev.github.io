@@ -524,6 +524,7 @@ The pages made from data, such as the exports, the files of a game folder, ROM c
 - [/version.json](/version.json) names the version and commit of this site that is deployed, with the same commits of the sources.
 - The [ROM explorer](${site.links.explore}) shows what is inside a ROM in the browser, from your own copy.
 - The [map editor](${site.links.mapper}) opens the maps, metatiles and colors of a ROM in the browser, from your own copy, and exports changed files.
+- The [color math simulator](${site.links.colourMath}) shows how the layers of a scene are mixed, from your own pictures or your own copy of a ROM.
 
 ## To change a map
 

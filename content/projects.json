@@ -65,6 +65,11 @@
     "summary": "Open your own ROM and edit its maps and metatiles in the browser, then export the files. Illusion of Gaia, Soul Blazer and Robotrek open scene by scene, as the game loads them; other mapped games one file at a time. The ROM stays on your device."
   },
   {
+    "id": "colour-math", "kind": "tool", "title": "SNES color math simulator", "status": "Live", "tone": "ok", "icon": ["picture", "palette"], "repo": "GaiaLabsDev/colour-math", "games": ["iog", "blazer", "robotrek"], "license": "GPL-3.0-or-later",
+    "link": { "text": "Open the simulator", "href": "https://gaialabsdev.github.io/colour-math/" }, "news": { "version": "https://gaialabsdev.github.io/colour-math/version.json" },
+    "summary": "See how the Super Nintendo mixes its layers, step by step: main screen and subscreen, windows, add, subtract and halve. Use your own pictures, or open the scenes of your own Illusion of Gaia, Soul Blazer or Robotrek ROM. It writes the register code too. The ROM stays on your device."
+  },
+  {
     "id": "gaia-spriter", "kind": "tool", "title": "Sprite viewer", "status": "Being reworked", "tone": "open", "icon": ["figure", "gfx"], "games": ["iog"], "license": "GPL-3.0-or-later",
     "summary": "A browser viewer for the sprite sets and animations of Illusion of Gaia. Planned: load the graphics from your own ROM, then return here at a new address."
   },
