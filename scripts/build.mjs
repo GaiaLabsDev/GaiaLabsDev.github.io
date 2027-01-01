@@ -523,6 +523,7 @@ The pages made from data, such as the exports, the files of a game folder, ROM c
 - [/build.json](/build.json) names the commits of gaia-games and gaia-kit that this site was built from.
 - [/version.json](/version.json) names the version and commit of this site that is deployed, with the same commits of the sources.
 - The [ROM explorer](${site.links.explore}) shows what is inside a ROM in the browser, from your own copy.
+- The [map editor](${site.links.mapper}) opens the maps, metatiles and colors of a ROM in the browser, from your own copy, and exports changed files.
 
 ## To change a map
 

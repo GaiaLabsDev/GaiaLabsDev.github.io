@@ -92,7 +92,7 @@ A site tool has no npm package, so two files take its place, and an entry in `co
 1. `CHANGELOG.md` on the default branch of its `repo`, with sections such as `## 0.3.0 (2026-12-30)`. `"changelog"` beside `"version"` names another path.
 2. `version.json` on its live site (a desktop tool attaches it to its GitHub release), written by its build: `{ "version": "0.3.0", "builtAt": "2026-12-30T10:00:00.000Z" }`. This site publishes the same file.
 
-A version is out when the live site runs it or a newer one. Its date is when that was first seen, or the date in the changelog for versions that ran before this site knew the tool. The hourly run rebuilds this site when that version changes. The ROM explorer is turned on and has neither file yet, so it has no entries. The map editor and the sprite viewer need the same line, and their `repo`, once they have an address.
+A version is out when the live site runs it or a newer one. Its date is when that was first seen, or the date in the changelog for versions that ran before this site knew the tool. The hourly run rebuilds this site when that version changes. The ROM explorer is turned on and has neither file yet, so it has no entries. The map editor has the line since it is live. The sprite viewer needs the same line, and its `repo`, once it has an address.
 
 ### WebSub
 
